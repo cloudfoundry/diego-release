@@ -128,7 +128,7 @@ func (c *client) evacuate() string {
 	}()
 
 	logger.Printf("Evacuation response status: %s\n", resp.Status)
-	if resp.StatusCode == http.StatusOK {
+	if resp.StatusCode == http.StatusAccepted {
 		body, err := io.ReadAll(resp.Body)
 		if err != nil {
 			logger.Printf("Failed to read response body: %v\n", err)
