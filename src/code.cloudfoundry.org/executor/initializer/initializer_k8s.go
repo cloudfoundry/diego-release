@@ -91,6 +91,7 @@ func newKubernetesGardenClient(logger lager.Logger, config ExecutorConfig, sidec
 		return nil, nil, nil, nil, err
 	}
 
+	//TODO: Get the informaer for this specific node
 	nodeInformer, err := mgr.GetCache().GetInformer(context.Background(), &corev1.Node{})
 	if err != nil {
 		return nil, nil, nil, nil, err
