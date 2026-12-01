@@ -103,12 +103,19 @@ func runWatcher(ctx context.Context, nodeInformer cache.SharedInformer, evacuate
 				return
 			}
 			logger.Printf("Node %q became unschedulable, requesting evacuation\n", node.Name)
-			// TODO: Retry until successful evacuation or context cancellation.
-			if err := evacuate(ctx); err != nil {
-				logger.Printf("Evacuation request failed: %v\n", err)
-				return
+			for ctx.Err() == nil {
+				if err := evacuate(ctx); err != nil {
+					logger.Printf("Evacuation request failed: %v\n", err)
+				} else {
+					logger.Print("Evacuation accepted; continuing to watch the node")
+					return
+				}
+				select {
+				case <-ctx.Done():
+					return
+				case <-time.After(time.Second):
+				}
 			}
-			logger.Print("Evacuation accepted; continuing to watch the node")
 		},
 	})
 	if err != nil {
