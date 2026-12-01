@@ -80,36 +80,44 @@ func TestWatcherEvacuatesOnlyOnCordonTransitions(t *testing.T) {
 	}
 }
 
-func TestWatcherDoesNotRetryFailedEvacuation(t *testing.T) {
-	synctest.Test(t, func(t *testing.T) {
-		var calls atomic.Int32
-		node := &v1.Node{ObjectMeta: metav1.ObjectMeta{Name: "cell-node", ResourceVersion: "1"}}
-		events, _ := startWatcher(t, node, func(context.Context) error {
-			calls.Add(1)
-			return errors.New("rep unavailable")
+func TestWatcherRetriesUntilSuccessOrCancellation(t *testing.T) {
+	for _, cancel := range []bool{false, true} {
+		t.Run(fmt.Sprintf("cancel=%t", cancel), func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				var calls atomic.Int32
+				node := &v1.Node{ObjectMeta: metav1.ObjectMeta{Name: "cell-node", ResourceVersion: "1"}}
+				events, stop := startWatcher(t, node, func(context.Context) error {
+					if calls.Add(1) < 3 || cancel {
+						return errors.New("rep unavailable")
+					}
+					return nil
+				})
+				cordoned := node.DeepCopy()
+				cordoned.ResourceVersion = "2"
+				cordoned.Spec.Unschedulable = true
+				events.Modify(cordoned)
+				synctest.Wait()
+				if calls.Load() != 1 {
+					t.Fatalf("initial evacuation calls = %d, want 1", calls.Load())
+				}
+				time.Sleep(1500 * time.Millisecond)
+				synctest.Wait()
+				if calls.Load() != 2 {
+					t.Fatalf("evacuation calls after retry = %d, want 2", calls.Load())
+				}
+				want := int32(3)
+				if cancel {
+					stop()
+					want = 2
+				}
+				time.Sleep(time.Minute)
+				synctest.Wait()
+				if calls.Load() != want {
+					t.Fatalf("evacuation calls = %d, want %d", calls.Load(), want)
+				}
+			})
 		})
-		cordoned := node.DeepCopy()
-		cordoned.ResourceVersion = "2"
-		cordoned.Spec.Unschedulable = true
-		events.Modify(cordoned)
-		synctest.Wait()
-		time.Sleep(time.Minute)
-		synctest.Wait()
-		if calls.Load() != 1 {
-			t.Fatalf("failed request was retried: %d calls", calls.Load())
-		}
-
-		node.ResourceVersion = "3"
-		events.Modify(node)
-		synctest.Wait()
-		cordoned = cordoned.DeepCopy()
-		cordoned.ResourceVersion = "4"
-		events.Modify(cordoned)
-		synctest.Wait()
-		if calls.Load() != 2 {
-			t.Fatalf("new cordon after failure was not handled: %d calls", calls.Load())
-		}
-	})
+	}
 }
 
 func TestWatcherShutdownCancelsInFlightEvacuation(t *testing.T) {
