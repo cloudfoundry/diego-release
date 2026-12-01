@@ -72,12 +72,7 @@ func TestUnrelatedEventsDoNotChangeHealth(t *testing.T) {
 	informer.handler.OnUpdate(node, updated)
 	informer.handler.OnUpdate(updated, updated) // informer resync
 
-	other := &corev1.Node{ObjectMeta: metav1.ObjectMeta{Name: "another-node"}}
-	cordoned := other.DeepCopy()
-	cordoned.Spec.Unschedulable = true
-	informer.handler.OnAdd(other, true)
-	informer.handler.OnUpdate(other, cordoned)
-	informer.handler.OnDelete(cordoned)
+	informer.handler.OnDelete(updated)
 	g.Expect(client.SetHealthyCallCount()).To(Equal(2))
 }
 
@@ -86,7 +81,7 @@ func TestRegistrationFailure(t *testing.T) {
 	registrationErr := errors.New("informer stopped")
 	informer := &fakeInformer{addErr: registrationErr}
 	client := &fakeexecutor.FakeClient{}
-	checker := kuberneteshealth.NewChecker("cell-node", informer)
+	checker := kuberneteshealth.NewChecker(informer)
 	process := ifrit.Background(checker.Runner(lagertest.NewTestLogger("test"), client))
 	g.Eventually(process.Wait()).Should(Receive(MatchError(ContainSubstring(registrationErr.Error()))))
 	g.Expect(process.Ready()).NotTo(BeClosed())
@@ -163,7 +158,7 @@ func startChecker(t *testing.T, informer cache.Informer) (*fakeexecutor.FakeClie
 	t.Helper()
 	g := NewWithT(t)
 	client := &fakeexecutor.FakeClient{}
-	checker := kuberneteshealth.NewChecker("cell-node", informer)
+	checker := kuberneteshealth.NewChecker(informer)
 	process := ifrit.Background(checker.Runner(lagertest.NewTestLogger("test"), client))
 	t.Cleanup(func() {
 		process.Signal(os.Interrupt)
