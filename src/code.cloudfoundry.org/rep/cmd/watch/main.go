@@ -1,15 +1,15 @@
 package main
 
 import (
+	"context"
 	"crypto/tls"
 	"crypto/x509"
-	"encoding/json"
 	"fmt"
-	"io"
 	"log"
 	"net/http"
-	"net/url"
 	"os"
+	"os/signal"
+	"syscall"
 	"time"
 
 	v1 "k8s.io/api/core/v1"
@@ -58,6 +58,9 @@ func newClient() *client {
 var logger *log.Logger = log.Default()
 
 func main() {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
 	config, err := rest.InClusterConfig()
 	if err != nil {
 		panic(err.Error())
@@ -85,78 +88,52 @@ func main() {
 		&v1.Node{},
 		time.Second*10,
 	)
-	stopCh := make(chan struct{})
+	if err := runWatcher(ctx, nodeInformer, c.evacuate); err != nil {
+		logger.Fatal(err)
+	}
+}
 
-	pingPath := ""
-	registration, err := nodeInformer.AddEventHandler(cache.ResourceEventHandlerFuncs{
+func runWatcher(ctx context.Context, nodeInformer cache.SharedInformer, evacuate func(context.Context) error) error {
+	_, err := nodeInformer.AddEventHandler(cache.ResourceEventHandlerFuncs{
+		// Initial Add events deliberately do not evacuate an already cordoned node.
 		UpdateFunc: func(oldObj, newObj any) {
+			oldNode := oldObj.(*v1.Node)
 			node := newObj.(*v1.Node)
-			if node.Spec.Unschedulable {
-				logger.Printf("Node %q is unschedulable, evacuating...\n", node.Name)
-				pingPath = c.evacuate()
-				stopCh <- struct{}{}
+			if oldNode.Spec.Unschedulable || !node.Spec.Unschedulable || ctx.Err() != nil {
 				return
 			}
+			logger.Printf("Node %q became unschedulable, requesting evacuation\n", node.Name)
+			// TODO: Retry until successful evacuation or context cancellation.
+			if err := evacuate(ctx); err != nil {
+				logger.Printf("Evacuation request failed: %v\n", err)
+				return
+			}
+			logger.Print("Evacuation accepted; continuing to watch the node")
 		},
 	})
 	if err != nil {
-		panic(err)
+		return fmt.Errorf("register node watcher: %w", err)
 	}
 
-	go nodeInformer.Run(stopCh)
-
-	<-stopCh
-	err = nodeInformer.RemoveEventHandler(registration)
-	if err != nil {
-		panic(err)
-	}
-
-	c.pingForever(pingPath)
+	nodeInformer.RunWithContext(ctx)
+	return nil
 }
 
-func (c *client) evacuate() string {
-	resp, err := c.http.Do(&http.Request{
-		Method: "POST",
-		URL:    &url.URL{Scheme: "https", Host: "localhost:1800", Path: "/evacuate"},
-	})
+func (c *client) evacuate(ctx context.Context) error {
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, "https://localhost:1800/evacuate", nil)
 	if err != nil {
-		logger.Printf("HTTP POST error: %v\n", err)
-		return ""
+		return err
+	}
+	resp, err := c.http.Do(req)
+	if err != nil {
+		return err
 	}
 	defer func() {
 		_ = resp.Body.Close()
 	}()
 
-	logger.Printf("Evacuation response status: %s\n", resp.Status)
-	if resp.StatusCode == http.StatusOK {
-		body, err := io.ReadAll(resp.Body)
-		if err != nil {
-			logger.Printf("Failed to read response body: %v\n", err)
-			return ""
-		}
-		resultbody := map[string]string{}
-		err = json.Unmarshal(body, &resultbody)
-		if err != nil {
-			logger.Printf("Failed to read unmarshal body: %v\n", err)
-			return ""
-		}
-		return resultbody["ping_path"]
-	} else {
-		return ""
+	if resp.StatusCode != http.StatusAccepted {
+		return fmt.Errorf("evacuation returned %s, expected %d", resp.Status, http.StatusAccepted)
 	}
-}
-
-func (c *client) pingForever(pingPath string) {
-	for {
-		resp, err := c.http.Do(&http.Request{
-			Method: "GET",
-			URL:    &url.URL{Scheme: "https", Host: "localhost:1800", Path: fmt.Sprintf("/%s", pingPath)},
-		})
-		if err != nil {
-			logger.Printf("HTTP GET error: %v\n", err)
-			return
-		}
-		logger.Printf("Ping response status: %s\n", resp.Status)
-		time.Sleep(10 * time.Second) // Sleep for 10 seconds before next ping
-	}
+	return nil
 }

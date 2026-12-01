@@ -49,15 +49,6 @@ func (c *Checker) Runner(logger lager.Logger, executorClient executor.Client) if
 					setHealthy(!node.Spec.Unschedulable)
 				}
 			},
-			DeleteFunc: func(obj any) {
-				if tombstone, ok := obj.(toolscache.DeletedFinalStateUnknown); ok {
-					obj = tombstone.Obj
-				}
-				node, ok := obj.(*corev1.Node)
-				if ok && node.Name == c.nodeName {
-					setHealthy(false)
-				}
-			},
 		})
 		if err != nil {
 			return fmt.Errorf("register node health handler: %w", err)
