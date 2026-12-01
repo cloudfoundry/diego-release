@@ -23,6 +23,7 @@ import (
 	"code.cloudfoundry.org/executor/gardenhealth"
 	"code.cloudfoundry.org/executor/guidgen"
 	"code.cloudfoundry.org/executor/initializer/configuration"
+	"code.cloudfoundry.org/executor/kuberneteshealth"
 	"code.cloudfoundry.org/garden"
 	GardenClient "code.cloudfoundry.org/garden/client"
 	GardenConnection "code.cloudfoundry.org/garden/client/connection"
@@ -87,10 +88,11 @@ func Initialize(
 	var gardenClient GardenClient.Client
 	var gardenClientFactory containerstore.GardenClientFactory
 	var k8sRootFSSizer configuration.RootFSSizer // non-nil only on the kubernetes path
+	var kubernetesHealthChecker *kuberneteshealth.Checker
 
 	if config.UseKubernetesGardenClient {
 		logger.Info("using-kubernetes-garden-client")
-		gardenClient, gardenClientFactory, k8sRootFSSizer, err = newKubernetesGardenClient(logger, config, sidecarRootFSPath)
+		gardenClient, gardenClientFactory, k8sRootFSSizer, kubernetesHealthChecker, err = newKubernetesGardenClient(logger, config, sidecarRootFSPath)
 		if err != nil {
 			return nil, nil, nil, err
 		}
@@ -321,10 +323,12 @@ func Initialize(
 		{Name: "container-metrics-reporter", Runner: reportersRunner},
 	}
 
-	// The kubernetes-backed garden client does not need the classic garden
-	// healthcheck (which creates and runs a real healthcheck container), so the
-	// healthcheck runner is only wired on the classic path.
-	if !config.UseKubernetesGardenClient {
+	if config.UseKubernetesGardenClient {
+		members = append(members, grouper.Member{
+			Name:   "kubernetes_health_checker",
+			Runner: kubernetesHealthChecker.Runner(logger, depotClient),
+		})
+	} else {
 		healthcheckSpec := garden.ProcessSpec{
 			Path: config.GardenHealthcheckProcessPath,
 			Args: config.GardenHealthcheckProcessArgs,

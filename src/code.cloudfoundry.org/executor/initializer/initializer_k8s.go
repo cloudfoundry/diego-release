@@ -10,6 +10,7 @@ import (
 
 	"code.cloudfoundry.org/executor/depot/containerstore"
 	"code.cloudfoundry.org/executor/initializer/configuration"
+	"code.cloudfoundry.org/executor/kuberneteshealth"
 	GardenClient "code.cloudfoundry.org/garden/client"
 	"code.cloudfoundry.org/k8s-garden-client/pkg/containerd"
 	"code.cloudfoundry.org/k8s-garden-client/pkg/k8sgarden"
@@ -37,19 +38,19 @@ const defaultKubeletPort = "10250"
 
 // newKubernetesGardenClient constructs the kubernetes-backed garden.Client from
 // github.com/cloudfoundry/k8s-garden-client
-func newKubernetesGardenClient(logger lager.Logger, config ExecutorConfig, sidecarRootFSPath string) (GardenClient.Client, containerstore.GardenClientFactory, configuration.RootFSSizer, error) {
+func newKubernetesGardenClient(logger lager.Logger, config ExecutorConfig, sidecarRootFSPath string) (GardenClient.Client, containerstore.GardenClientFactory, configuration.RootFSSizer, *kuberneteshealth.Checker, error) {
 	workloadsNamespace := config.WorkloadsNamespace
 	if workloadsNamespace == "" {
-		return nil, nil, nil, errors.New("workloads_namespace must be set when use_kubernetes_garden_client is enabled")
+		return nil, nil, nil, nil, errors.New("workloads_namespace must be set when use_kubernetes_garden_client is enabled")
 	}
 
 	if config.KubeletCACertPath != "" && config.KubeletSkipTLSVerify {
-		return nil, nil, nil, errors.New("kubelet_ca_cert_path is set but kubelet_skip_tls_verify is true")
+		return nil, nil, nil, nil, errors.New("kubelet_ca_cert_path is set but kubelet_skip_tls_verify is true")
 	}
 
 	mgr, err := newControllerManager(logger, workloadsNamespace)
 	if err != nil {
-		return nil, nil, nil, err
+		return nil, nil, nil, nil, err
 	}
 
 	go func() {
@@ -60,17 +61,17 @@ func newKubernetesGardenClient(logger lager.Logger, config ExecutorConfig, sidec
 	}()
 
 	if !mgr.GetCache().WaitForCacheSync(context.Background()) {
-		return nil, nil, nil, errors.New("failed to sync controller-runtime cache")
+		return nil, nil, nil, nil, errors.New("failed to sync controller-runtime cache")
 	}
 
 	kubeletClient, err := newKubeletClientFromConfig(mgr.GetConfig(), config, os.Getenv("NODE_IP"), cmp.Or(config.KubeletPort, defaultKubeletPort))
 	if err != nil {
-		return nil, nil, nil, err
+		return nil, nil, nil, nil, err
 	}
 
 	containerdClient, err := ctrdclient.New(config.GardenAddr, ctrdclient.WithDefaultNamespace("k8s.io"))
 	if err != nil {
-		return nil, nil, nil, err
+		return nil, nil, nil, nil, err
 	}
 
 	gardenClient, err := k8sgarden.NewClient(
@@ -87,10 +88,16 @@ func newKubernetesGardenClient(logger lager.Logger, config ExecutorConfig, sidec
 		k8sgarden.WithKubeletClient(kubeletClient),
 	)
 	if err != nil {
-		return nil, nil, nil, err
+		return nil, nil, nil, nil, err
 	}
 
-	return gardenClient, k8sgarden.NewFactory(gardenClient), k8sgarden.ZeroRootFSSizer{}, nil
+	nodeInformer, err := mgr.GetCache().GetInformer(context.Background(), &corev1.Node{})
+	if err != nil {
+		return nil, nil, nil, nil, err
+	}
+	checker := kuberneteshealth.NewChecker(os.Getenv("NODE_NAME"), nodeInformer)
+
+	return gardenClient, k8sgarden.NewFactory(gardenClient), k8sgarden.ZeroRootFSSizer{}, checker, nil
 }
 
 func newKubeletClientFromConfig(config *rest.Config, execConfig ExecutorConfig, addr, port string) (kubelet.Client, error) {
