@@ -94,30 +94,39 @@ func main() {
 }
 
 func runWatcher(ctx context.Context, nodeInformer cache.SharedInformer, evacuate func(context.Context) error) error {
-	_, err := nodeInformer.AddEventHandler(cache.ResourceEventHandlerFuncs{
-		// Initial Add events deliberately do not evacuate an already cordoned node.
-		UpdateFunc: func(oldObj, newObj any) {
-			oldNode := oldObj.(*v1.Node)
-			node := newObj.(*v1.Node)
-			if oldNode.Spec.Unschedulable || !node.Spec.Unschedulable || ctx.Err() != nil {
+	// The informer delivers events to this handler sequentially.
+	isEvacuating := false
+	handleNode := func(obj any) {
+		node := obj.(*v1.Node)
+		if !node.Spec.Unschedulable {
+			isEvacuating = false
+			return
+		}
+		if isEvacuating || ctx.Err() != nil {
+			return
+		}
+		logger.Printf("Node %q is unschedulable, requesting evacuation\n", node.Name)
+		for ctx.Err() == nil {
+			if err := evacuate(ctx); err != nil {
+				logger.Printf("Evacuation request failed: %v\n", err)
+			} else {
+				isEvacuating = true
+				logger.Print("Evacuation accepted; continuing to watch the node")
 				return
 			}
-			logger.Printf("Node %q became unschedulable, requesting evacuation\n", node.Name)
-			for ctx.Err() == nil {
-				if err := evacuate(ctx); err != nil {
-					logger.Printf("Evacuation request failed: %v\n", err)
-				} else {
-					logger.Print("Evacuation accepted; continuing to watch the node")
-					return
-				}
-				select {
-				case <-ctx.Done():
-					return
-				case <-time.After(time.Second):
-				}
+			select {
+			case <-ctx.Done():
+				return
+			case <-time.After(time.Second):
 			}
+		}
+	}
+	_, err := nodeInformer.AddEventHandlerWithResyncPeriod(cache.ResourceEventHandlerFuncs{
+		AddFunc: handleNode,
+		UpdateFunc: func(oldObj, newObj any) {
+			handleNode(newObj)
 		},
-	})
+	}, 10*time.Second)
 	if err != nil {
 		return fmt.Errorf("register node watcher: %w", err)
 	}

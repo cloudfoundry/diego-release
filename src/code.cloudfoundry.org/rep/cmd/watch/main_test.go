@@ -19,7 +19,7 @@ import (
 	"k8s.io/client-go/tools/cache"
 )
 
-func TestWatcherEvacuatesOnlyOnCordonTransitions(t *testing.T) {
+func TestWatcherEvacuatesOncePerCordon(t *testing.T) {
 	for _, initiallyCordoned := range []bool{false, true} {
 		t.Run(fmt.Sprintf("initially-cordoned=%t", initiallyCordoned), func(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {
@@ -27,11 +27,15 @@ func TestWatcherEvacuatesOnlyOnCordonTransitions(t *testing.T) {
 				evacuate := func(context.Context) error { calls.Add(1); return nil }
 				node := &v1.Node{ObjectMeta: metav1.ObjectMeta{Name: "cell-node", ResourceVersion: "1"}}
 				node.Spec.Unschedulable = initiallyCordoned
-				events, stop := startWatcher(t, node, evacuate)
+				events, _, stop := startWatcher(t, node, evacuate)
+				want := int32(0)
+				if initiallyCordoned {
+					want = 1
+				}
 				time.Sleep(20 * time.Second) // Include informer resyncs after the initial Add.
 				synctest.Wait()
-				if calls.Load() != 0 {
-					t.Fatalf("startup or resync triggered evacuation: %d calls", calls.Load())
+				if calls.Load() != want {
+					t.Fatalf("evacuation calls after startup and resync = %d, want %d", calls.Load(), want)
 				}
 
 				update := func(version string, cordoned bool) {
@@ -43,41 +47,77 @@ func TestWatcherEvacuatesOnlyOnCordonTransitions(t *testing.T) {
 				}
 				update("2", false)
 				update("3", true)
-				if calls.Load() != 1 {
-					t.Fatalf("cordon made %d evacuation calls, want 1", calls.Load())
+				want++
+				if calls.Load() != want {
+					t.Fatalf("evacuation calls after cordon = %d, want %d", calls.Load(), want)
 				}
 				node = node.DeepCopy()
 				node.Labels = map[string]string{"unrelated": "label"}
 				update("4", true)
 				time.Sleep(time.Minute)
 				synctest.Wait()
-				if calls.Load() != 1 {
+				if calls.Load() != want {
 					t.Fatalf("unchanged cordon repeated evacuation: %d calls", calls.Load())
 				}
 
-				// Acceptance must leave the watcher alive to observe another cordon.
+				// Uncordoning allows a new evacuation request on the next cordon.
 				update("5", false)
 				update("6", true)
-				if calls.Load() != 2 {
-					t.Fatalf("second cordon was not handled: %d calls", calls.Load())
+				want++
+				if calls.Load() != want {
+					t.Fatalf("evacuation calls after second cordon = %d, want %d", calls.Load(), want)
 				}
 
 				// Restart the watcher while the same node remains cordoned.
 				stop()
-				events, _ = startWatcher(t, node, evacuate)
+				events, _, _ = startWatcher(t, node, evacuate)
 				time.Sleep(20 * time.Second)
 				synctest.Wait()
-				if calls.Load() != 2 {
-					t.Fatalf("watcher restart repeated evacuation: %d calls", calls.Load())
+				want++
+				if calls.Load() != want {
+					t.Fatalf("evacuation calls after restart = %d, want %d", calls.Load(), want)
 				}
 				update("7", false)
 				update("8", true)
-				if calls.Load() != 3 {
-					t.Fatalf("new cordon after restart was not handled: %d calls", calls.Load())
+				want++
+				if calls.Load() != want {
+					t.Fatalf("evacuation calls after new cordon following restart = %d, want %d", calls.Load(), want)
 				}
 			})
 		})
 	}
+}
+
+func TestWatcherResyncEvacuatesWithoutUpdateEvent(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		var calls atomic.Int32
+		node := &v1.Node{ObjectMeta: metav1.ObjectMeta{Name: "cell-node", ResourceVersion: "1"}}
+		_, informer, _ := startWatcher(t, node, func(context.Context) error {
+			calls.Add(1)
+			return nil
+		})
+		cordoned := node.DeepCopy()
+		cordoned.ResourceVersion = "2"
+		cordoned.Spec.Unschedulable = true
+		// Populate the cache without notifying the handler, simulating a missed update.
+		if err := informer.GetStore().Update(cordoned); err != nil {
+			t.Fatal(err)
+		}
+		synctest.Wait()
+		if calls.Load() != 0 {
+			t.Fatalf("evacuation calls before resync = %d, want 0", calls.Load())
+		}
+		time.Sleep(15 * time.Second)
+		synctest.Wait()
+		if calls.Load() != 1 {
+			t.Fatalf("evacuation calls after resync = %d, want 1", calls.Load())
+		}
+		time.Sleep(time.Minute)
+		synctest.Wait()
+		if calls.Load() != 1 {
+			t.Fatalf("resync repeated evacuation: %d calls", calls.Load())
+		}
+	})
 }
 
 func TestWatcherRetriesUntilSuccessOrCancellation(t *testing.T) {
@@ -86,17 +126,13 @@ func TestWatcherRetriesUntilSuccessOrCancellation(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {
 				var calls atomic.Int32
 				node := &v1.Node{ObjectMeta: metav1.ObjectMeta{Name: "cell-node", ResourceVersion: "1"}}
-				events, stop := startWatcher(t, node, func(context.Context) error {
+				node.Spec.Unschedulable = true
+				_, _, stop := startWatcher(t, node, func(context.Context) error {
 					if calls.Add(1) < 3 || cancel {
 						return errors.New("rep unavailable")
 					}
 					return nil
 				})
-				cordoned := node.DeepCopy()
-				cordoned.ResourceVersion = "2"
-				cordoned.Spec.Unschedulable = true
-				events.Modify(cordoned)
-				synctest.Wait()
 				if calls.Load() != 1 {
 					t.Fatalf("initial evacuation calls = %d, want 1", calls.Load())
 				}
@@ -124,7 +160,7 @@ func TestWatcherShutdownCancelsInFlightEvacuation(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		requests := make(chan context.Context, 1)
 		node := &v1.Node{ObjectMeta: metav1.ObjectMeta{Name: "cell-node", ResourceVersion: "1"}}
-		events, stop := startWatcher(t, node, func(ctx context.Context) error {
+		events, _, stop := startWatcher(t, node, func(ctx context.Context) error {
 			requests <- ctx
 			<-ctx.Done()
 			return ctx.Err()
@@ -198,7 +234,7 @@ func TestEvacuateCancelsHTTPRequest(t *testing.T) {
 	})
 }
 
-func startWatcher(t *testing.T, node *v1.Node, evacuate func(context.Context) error) (*watch.RaceFreeFakeWatcher, func()) {
+func startWatcher(t *testing.T, node *v1.Node, evacuate func(context.Context) error) (*watch.RaceFreeFakeWatcher, cache.SharedInformer, func()) {
 	t.Helper()
 	events := watch.NewRaceFreeFake()
 	initialNode := node.DeepCopy()
@@ -228,7 +264,7 @@ func startWatcher(t *testing.T, node *v1.Node, evacuate func(context.Context) er
 	if !informer.HasSynced() {
 		t.Fatal("informer did not sync")
 	}
-	return events, stop
+	return events, informer, stop
 }
 
 type listWatch struct{ *cache.ListWatch }
