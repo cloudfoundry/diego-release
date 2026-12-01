@@ -4,6 +4,7 @@ package kuberneteshealth
 import (
 	"fmt"
 	"os"
+	"time"
 
 	"code.cloudfoundry.org/executor"
 	"code.cloudfoundry.org/lager/v3"
@@ -14,13 +15,13 @@ import (
 )
 
 type Checker struct {
-	nodeName string
 	informer cache.Informer
 }
 
 // NewChecker uses the node informer owned by the Kubernetes garden client's cache.
-func NewChecker(nodeName string, informer cache.Informer) *Checker {
-	return &Checker{nodeName: nodeName, informer: informer}
+// The informer must be filtered to the target node.
+func NewChecker(informer cache.Informer) *Checker {
+	return &Checker{informer: informer}
 }
 
 // Runner binds the checker to the executor after the executor has been initialized.
@@ -29,27 +30,27 @@ func (c *Checker) Runner(logger lager.Logger, executorClient executor.Client) if
 	return ifrit.RunFunc(func(signals <-chan os.Signal, ready chan<- struct{}) error {
 		logger := logger.Session("kubernetes-healthcheck")
 		setHealthy := func(healthy bool) {
-			logger.Info("set-state", lager.Data{"node": c.nodeName, "healthy": healthy})
+			logger.Info("set-state", lager.Data{"healthy": healthy})
 			executorClient.SetHealthy(logger, healthy)
 		}
 
 		// The initial Add event also covers a rep starting on an already cordoned node.
 		setHealthy(false)
-		registration, err := c.informer.AddEventHandler(toolscache.ResourceEventHandlerFuncs{
+		registration, err := c.informer.AddEventHandlerWithResyncPeriod(toolscache.ResourceEventHandlerFuncs{
 			AddFunc: func(obj any) {
 				node, ok := obj.(*corev1.Node)
-				if ok && node.Name == c.nodeName {
+				if ok {
 					setHealthy(!node.Spec.Unschedulable)
 				}
 			},
 			UpdateFunc: func(oldObj, newObj any) {
 				oldNode, oldOK := oldObj.(*corev1.Node)
 				node, ok := newObj.(*corev1.Node)
-				if oldOK && ok && node.Name == c.nodeName && oldNode.Spec.Unschedulable != node.Spec.Unschedulable {
+				if oldOK && ok && oldNode.Spec.Unschedulable != node.Spec.Unschedulable {
 					setHealthy(!node.Spec.Unschedulable)
 				}
 			},
-		})
+		}, time.Second*30)
 		if err != nil {
 			return fmt.Errorf("register node health handler: %w", err)
 		}

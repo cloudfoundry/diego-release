@@ -91,12 +91,11 @@ func newKubernetesGardenClient(logger lager.Logger, config ExecutorConfig, sidec
 		return nil, nil, nil, nil, err
 	}
 
-	//TODO: Get the informaer for this specific node
 	nodeInformer, err := mgr.GetCache().GetInformer(context.Background(), &corev1.Node{})
 	if err != nil {
 		return nil, nil, nil, nil, err
 	}
-	checker := kuberneteshealth.NewChecker(os.Getenv("NODE_NAME"), nodeInformer)
+	checker := kuberneteshealth.NewChecker(nodeInformer)
 
 	return gardenClient, k8sgarden.NewFactory(gardenClient), k8sgarden.ZeroRootFSSizer{}, checker, nil
 }
@@ -135,6 +134,9 @@ func newControllerManager(logger lager.Logger, workloadsNamespace string) (manag
 		},
 		Cache: cache.Options{
 			ByObject: map[client.Object]cache.ByObject{
+				&corev1.Node{}: {
+					Field: fields.OneTermEqualSelector("metadata.name", os.Getenv("NODE_NAME")),
+				},
 				&corev1.Pod{}: {
 					Namespaces: map[string]cache.Config{
 						workloadsNamespace: {
