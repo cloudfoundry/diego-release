@@ -294,3 +294,5 @@ require (
 	sigs.k8s.io/structured-merge-diff/v6 v6.4.2 // indirect
 	sigs.k8s.io/yaml v1.6.0 // indirect
 )
+
+replace code.cloudfoundry.org/bbs/models => github.com/rkoster/bbs/models v1.19.1-0.20261201152039-fd22754eaa41
