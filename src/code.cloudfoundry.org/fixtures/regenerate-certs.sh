@@ -6,6 +6,9 @@ this_dir="$(cd $(dirname $0) && pwd)"
 
 pushd "$this_dir"
 
+rm -rf out
+mkdir -p blue-certs chain-certs metron rouge-certs green-certs dnssan-certs
+
 certstrap init --common-name "server-ca" --passphrase "" --exclude-path-length
 certstrap request-cert --common-name "client" --domain "client" --passphrase "" --ip "127.0.0.1"
 certstrap sign client --CA "server-ca"
