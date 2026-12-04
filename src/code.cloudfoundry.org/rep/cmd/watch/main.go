@@ -97,7 +97,10 @@ func runWatcher(ctx context.Context, nodeInformer cache.SharedInformer, evacuate
 	// The informer delivers events to this handler sequentially.
 	isEvacuating := false
 	handleNode := func(obj any) {
-		node := obj.(*v1.Node)
+		node, ok := obj.(*v1.Node)
+		if !ok {
+			return
+		}
 		if !node.Spec.Unschedulable {
 			isEvacuating = false
 			return
@@ -107,6 +110,19 @@ func runWatcher(ctx context.Context, nodeInformer cache.SharedInformer, evacuate
 		}
 		logger.Printf("Node %q is unschedulable, requesting evacuation\n", node.Name)
 		for ctx.Err() == nil {
+			// The store keeps updating while this handler is blocked retrying.
+			obj, exists, err := nodeInformer.GetStore().GetByKey(node.Name)
+			if err != nil {
+				logger.Printf("Failed to read node %q from informer store: %v\n", node.Name, err)
+				return
+			}
+			if !exists {
+				return
+			}
+			latestNode, ok := obj.(*v1.Node)
+			if !ok || !latestNode.Spec.Unschedulable {
+				return
+			}
 			if err := evacuate(ctx); err != nil {
 				logger.Printf("Evacuation request failed: %v\n", err)
 			} else {

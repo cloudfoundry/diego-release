@@ -156,6 +156,43 @@ func TestWatcherRetriesUntilSuccessOrCancellation(t *testing.T) {
 	}
 }
 
+func TestWatcherStopsRetryingAfterUncordon(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		var calls atomic.Int32
+		node := &v1.Node{ObjectMeta: metav1.ObjectMeta{Name: "cell-node", ResourceVersion: "1"}}
+		node.Spec.Unschedulable = true
+		events, informer, _ := startWatcher(t, node, func(context.Context) error {
+			if calls.Add(1) == 1 {
+				return errors.New("rep unavailable")
+			}
+			return nil
+		})
+		uncordoned := node.DeepCopy()
+		uncordoned.ResourceVersion = "2"
+		uncordoned.Spec.Unschedulable = false
+		events.Modify(uncordoned)
+		synctest.Wait()
+		obj, exists, err := informer.GetStore().GetByKey(node.Name)
+		if err != nil || !exists || obj.(*v1.Node).Spec.Unschedulable {
+			t.Fatal("uncordon did not reach the store while evacuation was retrying")
+		}
+		time.Sleep(1500 * time.Millisecond)
+		synctest.Wait()
+		if calls.Load() != 1 {
+			t.Fatalf("evacuation calls after uncordon = %d, want 1", calls.Load())
+		}
+
+		cordoned := uncordoned.DeepCopy()
+		cordoned.ResourceVersion = "3"
+		cordoned.Spec.Unschedulable = true
+		events.Modify(cordoned)
+		synctest.Wait()
+		if calls.Load() != 2 {
+			t.Fatalf("evacuation calls after next cordon = %d, want 2", calls.Load())
+		}
+	})
+}
+
 func TestWatcherShutdownCancelsInFlightEvacuation(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		requests := make(chan context.Context, 1)

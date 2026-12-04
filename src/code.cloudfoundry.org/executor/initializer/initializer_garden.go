@@ -323,11 +323,31 @@ func Initialize(
 		{Name: "container-metrics-reporter", Runner: reportersRunner},
 	}
 
+	members = append(members, newHealthCheckMember(logger, config, sidecarRootFSPath, gardenClient, kubernetesHealthChecker, depotClient, metronClient, clock))
+
+	members = append(members,
+		grouper.Member{Name: "registry-pruner", Runner: containerStore.NewRegistryPruner(logger)},
+		grouper.Member{Name: "container-reaper", Runner: containerStore.NewContainerReaper(logger)},
+	)
+
+	return depotClient, containerStatsReporter, members, nil
+}
+
+func newHealthCheckMember(
+	logger lager.Logger,
+	config ExecutorConfig,
+	sidecarRootFSPath string,
+	gardenClient garden.Client,
+	kubernetesHealthChecker *kuberneteshealth.Checker,
+	executorClient executor.Client,
+	metronClient loggingclient.IngressClient,
+	clock clock.Clock,
+) grouper.Member {
 	if config.UseKubernetesGardenClient {
-		members = append(members, grouper.Member{
+		return grouper.Member{
 			Name:   "kubernetes_health_checker",
-			Runner: kubernetesHealthChecker.Runner(logger, depotClient),
-		})
+			Runner: kubernetesHealthChecker.Runner(logger, executorClient),
+		}
 	} else {
 		healthcheckSpec := garden.ProcessSpec{
 			Path: config.GardenHealthcheckProcessPath,
@@ -346,24 +366,17 @@ func Initialize(
 			guidgen.DefaultGenerator,
 		)
 
-		members = append(members, grouper.Member{Name: "garden_health_checker", Runner: gardenhealth.NewRunner(
+		return grouper.Member{Name: "garden_health_checker", Runner: gardenhealth.NewRunner(
 			time.Duration(config.GardenHealthcheckInterval),
 			time.Duration(config.GardenHealthcheckEmissionInterval),
 			time.Duration(config.GardenHealthcheckTimeout),
 			logger,
 			gardenHealthcheck,
-			depotClient,
+			executorClient,
 			metronClient,
 			clock,
-		)})
+		)}
 	}
-
-	members = append(members,
-		grouper.Member{Name: "registry-pruner", Runner: containerStore.NewRegistryPruner(logger)},
-		grouper.Member{Name: "container-reaper", Runner: containerStore.NewContainerReaper(logger)},
-	)
-
-	return depotClient, containerStatsReporter, members, nil
 }
 
 func waitForGarden(logger lager.Logger, gardenClient garden.Client, metronClient loggingclient.IngressClient, clock clock.Clock) error {
