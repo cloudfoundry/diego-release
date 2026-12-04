@@ -135,7 +135,8 @@ func newControllerManager(logger lager.Logger, workloadsNamespace string) (manag
 		Cache: cache.Options{
 			ByObject: map[client.Object]cache.ByObject{
 				&corev1.Node{}: {
-					Field: fields.OneTermEqualSelector("metadata.name", os.Getenv("NODE_NAME")),
+					Field:      fields.OneTermEqualSelector("metadata.name", os.Getenv("NODE_NAME")),
+					SyncPeriod: ptr.To(kuberneteshealth.ResyncPeriod),
 				},
 				&corev1.Pod{}: {
 					Namespaces: map[string]cache.Config{
