@@ -14,6 +14,9 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/cache"
 )
 
+// ResyncPeriod is also configured on the shared Node informer before it starts.
+const ResyncPeriod = 30 * time.Second
+
 type Checker struct {
 	informer cache.Informer
 }
@@ -44,13 +47,13 @@ func (c *Checker) Runner(logger lager.Logger, executorClient executor.Client) if
 				}
 			},
 			UpdateFunc: func(oldObj, newObj any) {
-				oldNode, oldOK := oldObj.(*corev1.Node)
 				node, ok := newObj.(*corev1.Node)
-				if oldOK && ok && oldNode.Spec.Unschedulable != node.Spec.Unschedulable {
+				// Resync replays the cached node with identical old and new objects.
+				if ok {
 					setHealthy(!node.Spec.Unschedulable)
 				}
 			},
-		}, time.Second*30)
+		}, ResyncPeriod)
 		if err != nil {
 			return fmt.Errorf("register node health handler: %w", err)
 		}

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	fakeexecutor "code.cloudfoundry.org/executor/fakes"
@@ -26,6 +27,7 @@ func TestInitialNodeState(t *testing.T) {
 			g := NewWithT(t)
 			informer := &fakeInformer{}
 			client, _ := startChecker(t, informer)
+			g.Expect(informer.resyncPeriod).To(Equal(kuberneteshealth.ResyncPeriod))
 			g.Expect(client.SetHealthyCallCount()).To(Equal(1))
 			_, healthy := client.SetHealthyArgsForCall(0)
 			g.Expect(healthy).To(BeFalse(), "unknown node state must block auctions")
@@ -60,20 +62,71 @@ func TestCordonAndUncordon(t *testing.T) {
 	g.Expect(healthy).To(BeTrue())
 }
 
-func TestUnrelatedEventsDoNotChangeHealth(t *testing.T) {
+func TestInvalidAndDeleteEventsDoNotChangeHealth(t *testing.T) {
 	g := NewWithT(t)
 	informer := &fakeInformer{}
 	client, _ := startChecker(t, informer)
 	node := &corev1.Node{ObjectMeta: metav1.ObjectMeta{Name: "cell-node"}}
 	informer.handler.OnAdd(node, true)
 
-	updated := node.DeepCopy()
-	updated.Labels = map[string]string{"unrelated": "label"}
-	informer.handler.OnUpdate(node, updated)
-	informer.handler.OnUpdate(updated, updated) // informer resync
-
-	informer.handler.OnDelete(updated)
+	informer.handler.OnAdd("invalid", false)
+	informer.handler.OnUpdate(node, "invalid")
+	informer.handler.OnDelete(node)
 	g.Expect(client.SetHealthyCallCount()).To(Equal(2))
+}
+
+func TestResyncReconcilesCachedNodeState(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		g := NewWithT(t)
+		node := &corev1.Node{ObjectMeta: metav1.ObjectMeta{Name: "cell-node", ResourceVersion: "1"}}
+		events := watch.NewRaceFreeFake()
+		lw := &listWatch{ListWatch: &toolscache.ListWatch{
+			ListWithContextFunc: func(context.Context, metav1.ListOptions) (runtime.Object, error) {
+				return &corev1.NodeList{ListMeta: metav1.ListMeta{ResourceVersion: "1"}, Items: []corev1.Node{*node}}, nil
+			},
+			WatchFuncWithContext: func(context.Context, metav1.ListOptions) (watch.Interface, error) {
+				return events, nil
+			},
+		}}
+		// The shared informer must support short resyncs before it starts.
+		informer := toolscache.NewSharedIndexInformer(lw, &corev1.Node{}, kuberneteshealth.ResyncPeriod, toolscache.Indexers{})
+		ctx, cancel := context.WithCancel(context.Background())
+		done := make(chan struct{})
+		go func() {
+			defer close(done)
+			informer.RunWithContext(ctx)
+		}()
+		t.Cleanup(func() {
+			cancel()
+			g.Eventually(done).Should(BeClosed())
+		})
+		synctest.Wait()
+		g.Expect(informer.HasSynced()).To(BeTrue())
+		client := &fakeexecutor.FakeClient{}
+		checker := kuberneteshealth.NewChecker(informer)
+		process := ifrit.Background(checker.Runner(lagertest.NewTestLogger("test"), client))
+		t.Cleanup(func() {
+			process.Signal(os.Interrupt)
+			g.Eventually(process.Wait()).Should(Receive(BeNil()))
+		})
+		synctest.Wait()
+		g.Expect(process.Ready()).To(BeClosed())
+		g.Expect(client.SetHealthyCallCount()).To(Equal(2))
+
+		for i, unschedulable := range []bool{true, false} {
+			node = node.DeepCopy()
+			node.Spec.Unschedulable = unschedulable
+			// Update only the store to simulate an event missed by the handler.
+			g.Expect(informer.GetStore().Update(node)).To(Succeed())
+			synctest.Wait()
+			g.Expect(client.SetHealthyCallCount()).To(Equal(2 + i))
+			time.Sleep(kuberneteshealth.ResyncPeriod + time.Second)
+			synctest.Wait()
+			g.Expect(client.SetHealthyCallCount()).To(Equal(3 + i))
+			_, healthy := client.SetHealthyArgsForCall(2 + i)
+			g.Expect(healthy).To(Equal(!unschedulable))
+		}
+	})
 }
 
 func TestRegistrationFailure(t *testing.T) {
@@ -174,10 +227,12 @@ type fakeInformer struct {
 	registration toolscache.ResourceEventHandlerRegistration
 	removed      toolscache.ResourceEventHandlerRegistration
 	addErr       error
+	resyncPeriod time.Duration
 }
 
-func (f *fakeInformer) AddEventHandler(handler toolscache.ResourceEventHandler) (toolscache.ResourceEventHandlerRegistration, error) {
+func (f *fakeInformer) AddEventHandlerWithResyncPeriod(handler toolscache.ResourceEventHandler, resyncPeriod time.Duration) (toolscache.ResourceEventHandlerRegistration, error) {
 	f.handler = handler
+	f.resyncPeriod = resyncPeriod
 	return f.registration, f.addErr
 }
 
