@@ -47,6 +47,7 @@ files:
   - code.cloudfoundry.org/executor/guidgen/*.go # gosub
   - code.cloudfoundry.org/executor/initializer/*.go # gosub
   - code.cloudfoundry.org/executor/initializer/configuration/*.go # gosub
+  - code.cloudfoundry.org/executor/kuberneteshealth/*.go # gosub
   - code.cloudfoundry.org/vendor/code.cloudfoundry.org/garden/*.go # gosub
   - code.cloudfoundry.org/vendor/code.cloudfoundry.org/garden/client/*.go # gosub
   - code.cloudfoundry.org/vendor/code.cloudfoundry.org/garden/client/connection/*.go # gosub
