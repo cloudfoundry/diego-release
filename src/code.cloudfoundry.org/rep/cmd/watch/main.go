@@ -1,15 +1,15 @@
 package main
 
 import (
+	"context"
 	"crypto/tls"
 	"crypto/x509"
-	"encoding/json"
 	"fmt"
-	"io"
 	"log"
 	"net/http"
-	"net/url"
 	"os"
+	"os/signal"
+	"syscall"
 	"time"
 
 	v1 "k8s.io/api/core/v1"
@@ -58,6 +58,9 @@ func newClient() *client {
 var logger *log.Logger = log.Default()
 
 func main() {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
 	config, err := rest.InClusterConfig()
 	if err != nil {
 		panic(err.Error())
@@ -85,78 +88,84 @@ func main() {
 		&v1.Node{},
 		time.Second*10,
 	)
-	stopCh := make(chan struct{})
-
-	pingPath := ""
-	registration, err := nodeInformer.AddEventHandler(cache.ResourceEventHandlerFuncs{
-		UpdateFunc: func(oldObj, newObj any) {
-			node := newObj.(*v1.Node)
-			if node.Spec.Unschedulable {
-				logger.Printf("Node %q is unschedulable, evacuating...\n", node.Name)
-				pingPath = c.evacuate()
-				stopCh <- struct{}{}
-				return
-			}
-		},
-	})
-	if err != nil {
-		panic(err)
+	if err := runWatcher(ctx, nodeInformer, c.evacuate); err != nil {
+		logger.Fatal(err)
 	}
-
-	go nodeInformer.Run(stopCh)
-
-	<-stopCh
-	err = nodeInformer.RemoveEventHandler(registration)
-	if err != nil {
-		panic(err)
-	}
-
-	c.pingForever(pingPath)
 }
 
-func (c *client) evacuate() string {
-	resp, err := c.http.Do(&http.Request{
-		Method: "POST",
-		URL:    &url.URL{Scheme: "https", Host: "localhost:1800", Path: "/evacuate"},
-	})
+func runWatcher(ctx context.Context, nodeInformer cache.SharedInformer, evacuate func(context.Context) error) error {
+	// The informer delivers events to this handler sequentially.
+	isEvacuating := false
+	handleNode := func(obj any) {
+		node, ok := obj.(*v1.Node)
+		if !ok {
+			return
+		}
+		if !node.Spec.Unschedulable {
+			isEvacuating = false
+			return
+		}
+		if isEvacuating || ctx.Err() != nil {
+			return
+		}
+		logger.Printf("Node %q is unschedulable, requesting evacuation\n", node.Name)
+		for ctx.Err() == nil {
+			// The store keeps updating while this handler is blocked retrying.
+			obj, exists, err := nodeInformer.GetStore().GetByKey(node.Name)
+			if err != nil {
+				logger.Printf("Failed to read node %q from informer store: %v\n", node.Name, err)
+				return
+			}
+			if !exists {
+				return
+			}
+			latestNode, ok := obj.(*v1.Node)
+			if !ok || !latestNode.Spec.Unschedulable {
+				return
+			}
+			if err := evacuate(ctx); err != nil {
+				logger.Printf("Evacuation request failed: %v\n", err)
+			} else {
+				isEvacuating = true
+				logger.Print("Evacuation accepted; continuing to watch the node")
+				return
+			}
+			select {
+			case <-ctx.Done():
+				return
+			case <-time.After(time.Second):
+			}
+		}
+	}
+	_, err := nodeInformer.AddEventHandlerWithResyncPeriod(cache.ResourceEventHandlerFuncs{
+		AddFunc: handleNode,
+		UpdateFunc: func(oldObj, newObj any) {
+			handleNode(newObj)
+		},
+	}, 10*time.Second)
 	if err != nil {
-		logger.Printf("HTTP POST error: %v\n", err)
-		return ""
+		return fmt.Errorf("register node watcher: %w", err)
+	}
+
+	nodeInformer.RunWithContext(ctx)
+	return nil
+}
+
+func (c *client) evacuate(ctx context.Context) error {
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, "https://localhost:1800/evacuate", nil)
+	if err != nil {
+		return err
+	}
+	resp, err := c.http.Do(req)
+	if err != nil {
+		return err
 	}
 	defer func() {
 		_ = resp.Body.Close()
 	}()
 
-	logger.Printf("Evacuation response status: %s\n", resp.Status)
-	if resp.StatusCode == http.StatusOK {
-		body, err := io.ReadAll(resp.Body)
-		if err != nil {
-			logger.Printf("Failed to read response body: %v\n", err)
-			return ""
-		}
-		resultbody := map[string]string{}
-		err = json.Unmarshal(body, &resultbody)
-		if err != nil {
-			logger.Printf("Failed to read unmarshal body: %v\n", err)
-			return ""
-		}
-		return resultbody["ping_path"]
-	} else {
-		return ""
+	if resp.StatusCode != http.StatusAccepted {
+		return fmt.Errorf("evacuation returned %s, expected %d", resp.Status, http.StatusAccepted)
 	}
-}
-
-func (c *client) pingForever(pingPath string) {
-	for {
-		resp, err := c.http.Do(&http.Request{
-			Method: "GET",
-			URL:    &url.URL{Scheme: "https", Host: "localhost:1800", Path: fmt.Sprintf("/%s", pingPath)},
-		})
-		if err != nil {
-			logger.Printf("HTTP GET error: %v\n", err)
-			return
-		}
-		logger.Printf("Ping response status: %s\n", resp.Status)
-		time.Sleep(10 * time.Second) // Sleep for 10 seconds before next ping
-	}
+	return nil
 }
