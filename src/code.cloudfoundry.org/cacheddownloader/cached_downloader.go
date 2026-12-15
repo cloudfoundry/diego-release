@@ -3,6 +3,7 @@ package cacheddownloader
 import (
 	"crypto/md5"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/url"
@@ -81,6 +82,7 @@ type cachedDownloader struct {
 	uncachedPath  string
 	cache         *FileCache
 	transformer   CacheTransformer
+	dirTransform  CacheTransformer
 	cacheLocation string
 
 	lock       *sync.Mutex
@@ -95,12 +97,24 @@ func (c CachingInfoType) Equal(other CachingInfoType) bool {
 	return c.ETag == other.ETag && c.LastModified == other.LastModified
 }
 
+type Option func(*cachedDownloader)
+
+// WithDirectoryTransformer sets the transformer FetchAsDirectory uses to
+// convert downloads to a tar file before expanding them. It must produce a
+// tar file. The default is TarTransform.
+func WithDirectoryTransformer(transformer CacheTransformer) Option {
+	return func(c *cachedDownloader) {
+		c.dirTransform = transformer
+	}
+}
+
 // A transformer function can be used to do post-download
 // processing on the file before it is stored in the cache.
 func New(
 	downloader *Downloader,
 	cache *FileCache,
 	transformer CacheTransformer,
+	opts ...Option,
 ) (*cachedDownloader, error) {
 	err := os.MkdirAll(cache.CachedPath, 0750)
 	if err != nil {
@@ -111,16 +125,21 @@ func New(
 	if err != nil {
 		return nil, err
 	}
-	return &cachedDownloader{
+	c := &cachedDownloader{
 		cache:         cache,
 		cacheLocation: filepath.Join(cache.CachedPath, "saved_cache.json"),
 		uncachedPath:  uncachedPath,
 		downloader:    downloader,
 		transformer:   transformer,
+		dirTransform:  TarTransform,
 
 		lock:       &sync.Mutex{},
 		inProgress: map[string]chan struct{}{},
-	}, nil
+	}
+	for _, opt := range opts {
+		opt(c)
+	}
+	return c, nil
 }
 
 func createTempCachedDir(path string) (string, error) {
@@ -296,9 +315,12 @@ func (c *cachedDownloader) fetchCachedDirectory(logger lager.Logger, url *url.UR
 
 	// lookup cache entry
 	currentDirectory, currentCachingInfo, getErr := c.cache.GetDirectory(logger, cacheKey)
+	if errors.Is(getErr, ErrInvalidLimit) {
+		return "", 0, getErr
+	}
 
 	// download (short circuits if endpoint respects etag/etc.)
-	download, cacheIsWarm, size, err := c.populateCache(logger, url, cacheKey, currentCachingInfo, checksum, TarTransform, cancelChan)
+	download, cacheIsWarm, size, err := c.populateCache(logger, url, cacheKey, currentCachingInfo, checksum, c.dirTransform, cancelChan)
 	if err != nil {
 		if currentDirectory != "" {
 			closeErr := c.cache.CloseDirectory(logger, cacheKey, currentDirectory)
@@ -387,9 +409,8 @@ type download struct {
 	cachingInfo CachingInfoType
 }
 
-// Currently populateCache takes a transformer due to the fact that a fetchCachedDirectory
-// uses only a TarTransformer, which overwrites what is currently set. This way one transformer
-// can be used to call Fetch and FetchAsDirectory
+// populateCache takes a transformer because fetchCachedDirectory uses the
+// directory transformer instead of the one used by Fetch.
 func (c *cachedDownloader) populateCache(
 	logger lager.Logger,
 	url *url.URL,
@@ -428,6 +449,9 @@ func (c *cachedDownloader) populateCache(
 
 	cachedSize, err := transformer(filename, cachedFile.Name())
 	if err != nil {
+		if rmErr := os.Remove(cachedFile.Name()); rmErr != nil && !os.IsNotExist(rmErr) {
+			logger.Error("failed-to-remove-transformed-file", rmErr, lager.Data{"path": cachedFile.Name()})
+		}
 		return download{}, false, 0, err
 	}
 

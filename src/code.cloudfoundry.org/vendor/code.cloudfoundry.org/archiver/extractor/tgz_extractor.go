@@ -94,6 +94,10 @@ func extractTarArchiveFile(header *tar.Header, dest string, input io.Reader) err
 	}
 
 	if fileInfo.Mode()&os.ModeSymlink != 0 {
+		if len(header.Linkname) > MaxSymlinkTargetBytes {
+			return symlinkTargetError(header.Name, ErrSymlinkTargetTooLong)
+		}
+		// Keep *os.LinkError intact for callers using legacy OS error checks.
 		return os.Symlink(header.Linkname, filePath)
 	}
 

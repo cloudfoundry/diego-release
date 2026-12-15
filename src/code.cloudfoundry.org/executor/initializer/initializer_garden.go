@@ -145,15 +145,9 @@ func Initialize(
 		return nil, nil, grouper.Members{}, err
 	}
 
-	downloader := cacheddownloader.NewDownloader(10*time.Minute, math.MaxInt8, assetTLSConfig)
 	uploader := uploader.New(logger, 10*time.Minute, assetTLSConfig)
 
-	cache := cacheddownloader.NewCache(config.CachePath, int64(config.MaxCacheSizeInBytes), int64(config.MinCachePartitionFreeBytes))
-	cachedDownloader, err := cacheddownloader.New(
-		downloader,
-		cache,
-		cacheddownloader.TarTransform,
-	)
+	cachedDownloader, err := newCachedDownloader(config, assetTLSConfig)
 	if err != nil {
 		return nil, nil, grouper.Members{}, err
 	}
@@ -377,6 +371,15 @@ func newHealthCheckMember(
 			clock,
 		)}
 	}
+}
+
+// sizeLimit converts a configured size limit to the int64 used by
+// cacheddownloader. 0 means no limit.
+func sizeLimit(limit uint64) int64 {
+	if limit > math.MaxInt64 {
+		return math.MaxInt64
+	}
+	return int64(limit)
 }
 
 func waitForGarden(logger lager.Logger, gardenClient garden.Client, metronClient loggingclient.IngressClient, clock clock.Clock) error {

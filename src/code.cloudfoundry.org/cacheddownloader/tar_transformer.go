@@ -5,15 +5,30 @@ import (
 	"archive/zip"
 	"compress/gzip"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"os"
 	"os/exec"
 )
 
-var ErrUnknownArchiveFormat = errors.New("unknown archive format")
+// MaxSymlinkTargetBytes is the longest symlink target accepted in a .zip
+// archive. It matches PATH_MAX on Linux.
+const MaxSymlinkTargetBytes = 4096
 
+var ErrUnknownArchiveFormat = errors.New("unknown archive format")
+var ErrSymlinkTargetTooLong = fmt.Errorf("zip symlink target is longer than %d bytes", MaxSymlinkTargetBytes)
+
+// TarTransform converts a .tar.gz or .zip archive to a .tar file without
+// limits. Use NewTarTransformer to bound the output.
 func TarTransform(source string, destination string) (int64, error) {
+	return tarTransform(source, destination, TransformLimits{})
+}
+
+func tarTransform(source string, destination string, limits TransformLimits) (int64, error) {
+	if err := limits.validate(); err != nil {
+		return 0, err
+	}
 	file, err := os.Open(source)
 	if err != nil {
 		return 0, err
@@ -21,6 +36,7 @@ func TarTransform(source string, destination string) (int64, error) {
 
 	mime, err := mimeType(file)
 	if err != nil {
+		file.Close()
 		return 0, err
 	}
 
@@ -33,14 +49,23 @@ func TarTransform(source string, destination string) (int64, error) {
 	case "application/x-gzip":
 		gunzipPath, err := exec.LookPath("gunzip")
 		if err == nil {
-			return gunzipTarGZToTar(gunzipPath, source, destination)
+			return gunzipTarGZToTar(gunzipPath, source, destination, limits.MaxExpandedBytes)
 		}
-		return transformTarGZToTar(source, destination)
+		return transformTarGZToTar(source, destination, limits.MaxExpandedBytes)
 
 	case "application/zip":
-		return transformZipToTar(source, destination)
+		return transformZipToTar(source, destination, limits)
 
 	case "application/tar":
+		if limits.MaxExpandedBytes > 0 {
+			info, err := os.Stat(source)
+			if err != nil {
+				return 0, err
+			}
+			if info.Size() > limits.MaxExpandedBytes {
+				return 0, ErrExpandedSizeTooLarge
+			}
+		}
 		return NoopTransform(source, destination)
 
 	default:
@@ -62,14 +87,14 @@ func mimeType(fd *os.File) (string, error) {
 	}
 
 	// check for tar magic string
-	if string(data[257:257+6]) == "ustar\x00" {
+	if string(data[257:257+6]) == "ustar\x00" || string(data[257:257+6]) == "ustar " {
 		return "application/tar", nil
 	}
 
 	return http.DetectContentType(data), nil
 }
 
-func transformTarGZToTar(path, destPath string) (int64, error) {
+func transformTarGZToTar(path, destPath string, maxExpandedBytes int64) (int64, error) {
 	dest, err := os.OpenFile(destPath, os.O_WRONLY, 0644)
 	if err != nil {
 		return 0, err
@@ -80,14 +105,21 @@ func transformTarGZToTar(path, destPath string) (int64, error) {
 	if err != nil {
 		return 0, err
 	}
+	defer file.Close()
 
 	gr, err := gzip.NewReader(file)
 	if err != nil {
 		return 0, err
 	}
+	defer gr.Close()
 
-	// #nosec - G110 - We're fine with unbounded file decompression here as we have container filesystem quotas that will prevent this from eating up the entire diego cell disk space
-	n, err := io.Copy(dest, gr)
+	var out io.Writer = dest
+	if maxExpandedBytes > 0 {
+		out = &limitedWriter{w: dest, remaining: maxExpandedBytes}
+	}
+
+	// #nosec - G110 - decompression is bounded by maxExpandedBytes when it is set
+	n, err := io.Copy(out, gr)
 	if err != nil {
 		return 0, err
 	}
@@ -105,7 +137,7 @@ func transformTarGZToTar(path, destPath string) (int64, error) {
 	return n, nil
 }
 
-func gunzipTarGZToTar(gunzipPath, path, destPath string) (int64, error) {
+func gunzipTarGZToTar(gunzipPath, path, destPath string, maxExpandedBytes int64) (int64, error) {
 	destFile, err := os.OpenFile(destPath, os.O_WRONLY, 0644)
 	if err != nil {
 		return 0, err
@@ -113,8 +145,19 @@ func gunzipTarGZToTar(gunzipPath, path, destPath string) (int64, error) {
 	defer destFile.Close()
 
 	cmd := exec.Command(gunzipPath, "-c", path)
-	cmd.Stdout = destFile
+	var limited *limitedWriter
+	if maxExpandedBytes > 0 {
+		// exec copies gunzip's output through a pipe and closes it when
+		// the writer fails, so gunzip stops on SIGPIPE.
+		limited = &limitedWriter{w: destFile, remaining: maxExpandedBytes}
+		cmd.Stdout = limited
+	} else {
+		cmd.Stdout = destFile
+	}
 	err = cmd.Run()
+	if limited != nil && limited.exceeded {
+		return 0, ErrExpandedSizeTooLarge
+	}
 	if err != nil {
 		return 0, err
 	}
@@ -132,20 +175,41 @@ func gunzipTarGZToTar(gunzipPath, path, destPath string) (int64, error) {
 	return fileInfo.Size(), nil
 }
 
-func transformZipToTar(path, destPath string) (int64, error) {
+func transformZipToTar(path, destPath string, limits TransformLimits) (int64, error) {
 	dest, err := os.OpenFile(destPath, os.O_WRONLY, 0644)
 	if err != nil {
 		return 0, err
 	}
 	defer dest.Close()
 
-	zr, err := zip.OpenReader(path)
+	file, err := os.Open(path)
 	if err != nil {
 		return 0, err
 	}
-	defer zr.Close()
+	defer file.Close()
+	info, err := file.Stat()
+	if err != nil {
+		return 0, err
+	}
+	if limits.MaxZipEntries > 0 {
+		if err := checkZipDirectory(file, info.Size(), limits.MaxZipEntries); err != nil {
+			return 0, err
+		}
+	}
+	zr, err := zip.NewReader(file, info.Size())
+	if err != nil {
+		return 0, err
+	}
 
-	tarWriter := tar.NewWriter(dest)
+	if limits.MaxZipEntries > 0 && len(zr.File) > limits.MaxZipEntries {
+		return 0, ErrTooManyZipEntries
+	}
+
+	var out io.Writer = dest
+	if limits.MaxExpandedBytes > 0 {
+		out = &limitedWriter{w: dest, remaining: limits.MaxExpandedBytes}
+	}
+	tarWriter := tar.NewWriter(out)
 
 	for _, zipEntry := range zr.File {
 		err := writeZipEntryToTar(tarWriter, zipEntry)
@@ -164,7 +228,7 @@ func transformZipToTar(path, destPath string) (int64, error) {
 		return 0, err
 	}
 
-	err = zr.Close()
+	err = file.Close()
 	if err != nil {
 		return 0, err
 	}
@@ -208,7 +272,7 @@ func writeRegularZipEntryToTar(tarWriter *tar.Writer, zipEntry *zip.File, zipInf
 		return err
 	}
 
-	// #nosec - G110 - We're fine with unbounded file decompression here as we have container filesystem quotas that will prevent this from eating up the entire diego cell disk space
+	// #nosec - G110 - the tar writer is bounded by TransformLimits.MaxExpandedBytes when it is set
 	_, err = io.Copy(tarWriter, zipReader)
 	if err != nil {
 		return err
@@ -229,9 +293,12 @@ func writeSymlinkZipEntryToTar(tarWriter *tar.Writer, zipEntry *zip.File, zipInf
 	}
 
 	defer zipReader.Close()
-	payload, err := io.ReadAll(zipReader)
+	payload, err := io.ReadAll(io.LimitReader(zipReader, MaxSymlinkTargetBytes+1))
 	if err != nil {
 		return err
+	}
+	if len(payload) > MaxSymlinkTargetBytes {
+		return fmt.Errorf("%s: %w", zipEntry.Name, ErrSymlinkTargetTooLong)
 	}
 	link := string(payload)
 

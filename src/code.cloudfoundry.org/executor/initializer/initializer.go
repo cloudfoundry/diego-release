@@ -88,6 +88,9 @@ type ExecutorConfig struct {
 	MaxCacheSizeInBytes                   uint64                `json:"max_cache_size_in_bytes,omitempty"`
 	MinCachePartitionFreeBytes            uint64                `json:"min_cache_partition_free_bytes,omitempty"`
 	MaxConcurrentDownloads                int                   `json:"max_concurrent_downloads,omitempty"`
+	MaxDownloadSizeInBytes                uint64                `json:"max_download_size_in_bytes,omitempty"`
+	MaxExpandedSizeInBytes                uint64                `json:"max_expanded_size_in_bytes,omitempty"`
+	MaxZipEntries                         uint64                `json:"max_zip_entries,omitempty"`
 	MaxLogLinesPerSecond                  int                   `json:"max_log_lines_per_second"`
 	MemoryMB                              string                `json:"memory_mb,omitempty"`
 	MetricsWorkPoolSize                   int                   `json:"metrics_work_pool_size,omitempty"`

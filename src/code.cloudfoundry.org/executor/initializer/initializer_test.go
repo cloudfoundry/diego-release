@@ -774,3 +774,17 @@ var _ = Describe("Initialize with the kubernetes garden client", func() {
 		})
 	})
 })
+
+var _ = Describe("SizeLimit", func() {
+	It("returns the limit when it is set", func() {
+		Expect(initializer.SizeLimit(100)).To(Equal(int64(100)))
+	})
+
+	It("returns 0 (no limit) when the limit is not set", func() {
+		Expect(initializer.SizeLimit(0)).To(Equal(int64(0)))
+	})
+
+	It("caps values that do not fit in an int64", func() {
+		Expect(initializer.SizeLimit(math.MaxUint64)).To(Equal(int64(math.MaxInt64)))
+	})
+})
