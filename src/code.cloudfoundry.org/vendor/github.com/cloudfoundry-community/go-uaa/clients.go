@@ -50,17 +50,19 @@ type Client struct {
 // string instead of a boolean, or a single string instead of an array). UAA
 // stores these fields in a loosely-typed map and serializes back whatever
 // type was originally stored there, so the same field can come back as a
-// bool on one client and a string on another. AllowPublic, ApprovalsDeleted,
-// LastModified, AllowedProviders, and RequiredUserGroups keep their normal
-// public field types; only decoding is more lenient.
+// bool on one client and a string on another. Some servers also send
+// resource_ids as a bare string. If UAA emits both an array and a string for
+// resource_ids, decoding into a RawMessage keeps the last occurrence before
+// converting it to []string. The public field types are unchanged.
 func (c *Client) UnmarshalJSON(data []byte) error {
 	type alias Client
 	aux := struct {
-		AllowPublic        interface{} `json:"allowpublic,omitempty"`
-		ApprovalsDeleted   interface{} `json:"approvals_deleted,omitempty"`
-		LastModified       interface{} `json:"lastModified,omitempty"`
-		AllowedProviders   interface{} `json:"allowedproviders,omitempty"`
-		RequiredUserGroups interface{} `json:"required_user_groups,omitempty"`
+		AllowPublic        interface{}     `json:"allowpublic,omitempty"`
+		ApprovalsDeleted   interface{}     `json:"approvals_deleted,omitempty"`
+		LastModified       interface{}     `json:"lastModified,omitempty"`
+		AllowedProviders   interface{}     `json:"allowedproviders,omitempty"`
+		RequiredUserGroups interface{}     `json:"required_user_groups,omitempty"`
+		ResourceIDs        json.RawMessage `json:"resource_ids,omitempty"`
 		*alias
 	}{
 		alias: (*alias)(c),
@@ -75,6 +77,19 @@ func (c *Client) UnmarshalJSON(data []byte) error {
 	c.LastModified = clientRawToInt64(aux.LastModified)
 	c.AllowedProviders = clientRawToStringSlice(aux.AllowedProviders)
 	c.RequiredUserGroups = clientRawToStringSlice(aux.RequiredUserGroups)
+	if len(aux.ResourceIDs) != 0 {
+		var ids []string
+		if aux.ResourceIDs[0] == '"' {
+			var id string
+			if err := json.Unmarshal(aux.ResourceIDs, &id); err != nil {
+				return err
+			}
+			ids = []string{id}
+		} else if err := json.Unmarshal(aux.ResourceIDs, &ids); err != nil {
+			return fmt.Errorf("decode resource_ids: %w", err)
+		}
+		c.ResourceIDs = ids
+	}
 
 	return nil
 }

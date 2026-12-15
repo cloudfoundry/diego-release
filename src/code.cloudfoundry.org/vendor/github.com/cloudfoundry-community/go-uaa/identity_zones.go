@@ -1,5 +1,7 @@
 package uaa
 
+import "encoding/json"
+
 // IdentityZonesEndpoint is the path to the users resource.
 const IdentityZonesEndpoint string = "/identity-zones"
 
@@ -33,12 +35,94 @@ type ClientSecretPolicy struct {
 
 // TokenPolicy is an identity zone token policy.
 type TokenPolicy struct {
-	AccessTokenValidity  int    `json:"accessTokenValidity,omitempty"`
-	RefreshTokenValidity int    `json:"refreshTokenValidity,omitempty"`
-	JWTRevocable         bool   `json:"jwtRevocable,omitempty"`
-	RefreshTokenUnique   bool   `json:"refreshTokenUnique,omitempty"`
-	RefreshTokenFormat   string `json:"refreshTokenFormat,omitempty"`
-	ActiveKeyID          string `json:"activeKeyId,omitempty"`
+	AccessTokenValidity  int  `json:"accessTokenValidity,omitempty"`
+	RefreshTokenValidity int  `json:"refreshTokenValidity,omitempty"`
+	JWTRevocable         bool `json:"jwtRevocable,omitempty"`
+	RefreshTokenUnique   bool `json:"refreshTokenUnique,omitempty"`
+	// MaxSessionLimit holds the numeric refreshTokenUnique value when present.
+	// The identity zone API methods use it in preference to RefreshTokenUnique.
+	// Clear it before writing a policy using the legacy boolean field.
+	MaxSessionLimit    *int   `json:"-"`
+	RefreshTokenFormat string `json:"refreshTokenFormat,omitempty"`
+	ActiveKeyID        string `json:"activeKeyId,omitempty"`
+}
+
+type tokenPolicyWire TokenPolicy
+
+// UnmarshalJSON accepts the legacy boolean and the numeric session limit.
+func (p *tokenPolicyWire) UnmarshalJSON(data []byte) error {
+	type plain TokenPolicy
+	decoded := plain(*p)
+	wire := struct {
+		*plain
+		RefreshTokenUnique json.RawMessage `json:"refreshTokenUnique"`
+	}{plain: &decoded}
+	if err := json.Unmarshal(data, &wire); err != nil {
+		return err
+	}
+	switch string(wire.RefreshTokenUnique) {
+	case "true", "false":
+		decoded.RefreshTokenUnique = string(wire.RefreshTokenUnique) == "true"
+		decoded.MaxSessionLimit = nil
+	case "", "null":
+		// Match encoding/json semantics for an absent or null boolean.
+	default:
+		var limit int
+		if err := json.Unmarshal(wire.RefreshTokenUnique, &limit); err != nil {
+			return err
+		}
+		decoded.RefreshTokenUnique = limit == 1
+		decoded.MaxSessionLimit = &limit
+	}
+	*p = tokenPolicyWire(decoded)
+	return nil
+}
+
+// MarshalJSON writes the numeric limit when set and the legacy boolean otherwise.
+func (p tokenPolicyWire) MarshalJSON() ([]byte, error) {
+	type plain TokenPolicy
+	if p.MaxSessionLimit == nil {
+		return json.Marshal(plain(p))
+	}
+	return json.Marshal(struct {
+		plain
+		RefreshTokenUnique int `json:"refreshTokenUnique"`
+	}{plain: plain(p), RefreshTokenUnique: *p.MaxSessionLimit})
+}
+
+type identityZoneWire IdentityZone
+
+type identityZoneConfigJSON struct {
+	*IdentityZoneConfig
+	TokenPolicy *tokenPolicyWire `json:"tokenPolicy,omitempty"`
+}
+
+type identityZoneJSON struct {
+	*IdentityZone
+	Config identityZoneConfigJSON `json:"config"`
+}
+
+func (z *identityZoneWire) jsonFields() identityZoneJSON {
+	return identityZoneJSON{
+		IdentityZone: (*IdentityZone)(z),
+		Config: identityZoneConfigJSON{
+			IdentityZoneConfig: &z.Config,
+			TokenPolicy:        (*tokenPolicyWire)(z.Config.TokenPolicy),
+		},
+	}
+}
+
+func (z *identityZoneWire) UnmarshalJSON(data []byte) error {
+	fields := z.jsonFields()
+	if err := json.Unmarshal(data, &fields); err != nil {
+		return err
+	}
+	z.Config.TokenPolicy = (*TokenPolicy)(fields.Config.TokenPolicy)
+	return nil
+}
+
+func (z identityZoneWire) MarshalJSON() ([]byte, error) {
+	return json.Marshal(z.jsonFields())
 }
 
 // SAMLKey is an identity zone SAML key.

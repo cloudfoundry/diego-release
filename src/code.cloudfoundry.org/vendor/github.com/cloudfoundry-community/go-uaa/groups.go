@@ -13,13 +13,6 @@ import (
 // GroupsEndpoint is the path to the groups resource.
 const GroupsEndpoint string = "/Groups"
 
-// paginatedGroupList is the response from the API for a single page of groups.
-type paginatedGroupList struct {
-	Page
-	Resources []Group  `json:"resources"`
-	Schemas   []string `json:"schemas"`
-}
-
 // GroupMember is a user or a group.
 type GroupMember struct {
 	Origin string `json:"origin,omitempty"`

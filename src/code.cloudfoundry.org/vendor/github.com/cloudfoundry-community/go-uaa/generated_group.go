@@ -8,8 +8,6 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
-	"net/url"
-	"strconv"
 )
 
 // GetGroup with the given groupID.
@@ -73,66 +71,10 @@ func (a *API) DeleteGroup(groupID string) (*Group, error) {
 // If successful, ListGroups returns the groups and the total itemsPerPage of groups for
 // all pages. If unsuccessful, ListGroups returns the error.
 func (a *API) ListGroups(filter string, sortBy string, attributes string, sortOrder SortOrder, startIndex int, itemsPerPage int) ([]Group, Page, error) {
-	u := urlWithPath(*a.TargetURL, GroupsEndpoint)
-	query := url.Values{}
-	if filter != "" {
-		query.Set("filter", filter)
-	}
-	if attributes != "" {
-		query.Set("attributes", attributes)
-	}
-	if sortBy != "" {
-		query.Set("sortBy", sortBy)
-	}
-	if sortOrder != "" {
-		query.Set("sortOrder", string(sortOrder))
-	}
-	if startIndex == 0 {
-		startIndex = 1
-	}
-	query.Set("startIndex", strconv.Itoa(startIndex))
-	if itemsPerPage == 0 {
-		itemsPerPage = 100
-	}
-	query.Set("count", strconv.Itoa(itemsPerPage))
-	u.RawQuery = query.Encode()
-
-	groups := &paginatedGroupList{}
-	err := a.doJSON(http.MethodGet, &u, nil, groups, true)
-	if err != nil {
-		return nil, Page{}, err
-	}
-	page := Page{
-		StartIndex:   groups.StartIndex,
-		ItemsPerPage: groups.ItemsPerPage,
-		TotalResults: groups.TotalResults,
-	}
-	return groups.Resources, page, err
+	return listSCIMPage[Group](a, GroupsEndpoint, filter, sortBy, attributes, sortOrder, startIndex, itemsPerPage)
 }
 
 // ListAllGroups retrieves UAA groups
 func (a *API) ListAllGroups(filter string, sortBy string, attributes string, sortOrder SortOrder) ([]Group, error) {
-	page := Page{
-		StartIndex:   1,
-		ItemsPerPage: 100,
-	}
-	var (
-		results     []Group
-		currentPage []Group
-		err         error
-	)
-
-	for {
-		currentPage, page, err = a.ListGroups(filter, sortBy, attributes, sortOrder, page.StartIndex, page.ItemsPerPage)
-		if err != nil {
-			return nil, err
-		}
-		results = append(results, currentPage...)
-
-		if (page.StartIndex + page.ItemsPerPage) > page.TotalResults {
-			break
-		}
-		page.StartIndex = page.StartIndex + page.ItemsPerPage
-	}
-	return results, nil
+	return listAllSCIM[Group](a, GroupsEndpoint, filter, sortBy, attributes, sortOrder)
 }

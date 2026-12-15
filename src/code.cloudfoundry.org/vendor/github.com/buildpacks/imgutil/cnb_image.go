@@ -504,9 +504,9 @@ func getHistory(forIndex int, fromImage v1.Image) (v1.History, error) {
 	}
 	history := NormalizedHistory(configFile.History, len(configFile.RootFS.DiffIDs))
 	if len(history) <= forIndex {
-		return v1.History{}, fmt.Errorf("wanted history at index %d; history has length %d", forIndex, len(configFile.History))
+		return v1.History{}, fmt.Errorf("wanted history at index %d; history has length %d", forIndex, len(history))
 	}
-	return configFile.History[forIndex], nil
+	return history[forIndex], nil
 }
 
 func (i *CNBImageCore) ReuseLayerWithHistory(diffID string, history v1.History) error {

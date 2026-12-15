@@ -13,19 +13,19 @@ import (
 // GetIdentityZone with the given identityzoneID.
 func (a *API) GetIdentityZone(identityzoneID string) (*IdentityZone, error) {
 	u := urlWithPath(*a.TargetURL, fmt.Sprintf("%s/%s", IdentityZonesEndpoint, identityzoneID))
-	identityzone := &IdentityZone{}
+	identityzone := &identityZoneWire{}
 	err := a.doJSON(http.MethodGet, &u, nil, identityzone, true)
 	if err != nil {
 		return nil, err
 	}
-	return identityzone, nil
+	return (*IdentityZone)(identityzone), nil
 }
 
 // CreateIdentityZone creates the given identityzone.
 func (a *API) CreateIdentityZone(identityzone IdentityZone) (*IdentityZone, error) {
 	u := urlWithPath(*a.TargetURL, IdentityZonesEndpoint)
-	created := &IdentityZone{}
-	j, err := json.Marshal(identityzone)
+	created := &identityZoneWire{}
+	j, err := json.Marshal(identityZoneWire(identityzone))
 	if err != nil {
 		return nil, err
 	}
@@ -33,15 +33,15 @@ func (a *API) CreateIdentityZone(identityzone IdentityZone) (*IdentityZone, erro
 	if err != nil {
 		return nil, err
 	}
-	return created, nil
+	return (*IdentityZone)(created), nil
 }
 
 // UpdateIdentityZone updates the given identityzone.
 func (a *API) UpdateIdentityZone(identityzone IdentityZone) (*IdentityZone, error) {
 	u := urlWithPath(*a.TargetURL, fmt.Sprintf("%s/%s", IdentityZonesEndpoint, identityzone.Identifier()))
 
-	created := &IdentityZone{}
-	j, err := json.Marshal(identityzone)
+	created := &identityZoneWire{}
+	j, err := json.Marshal(identityZoneWire(identityzone))
 	if err != nil {
 		return nil, err
 	}
@@ -49,7 +49,7 @@ func (a *API) UpdateIdentityZone(identityzone IdentityZone) (*IdentityZone, erro
 	if err != nil {
 		return nil, err
 	}
-	return created, nil
+	return (*IdentityZone)(created), nil
 }
 
 // DeleteIdentityZone deletes the identityzone with the given identityzone ID.
@@ -58,12 +58,12 @@ func (a *API) DeleteIdentityZone(identityzoneID string) (*IdentityZone, error) {
 		return nil, errors.New("identityzoneID cannot be blank")
 	}
 	u := urlWithPath(*a.TargetURL, fmt.Sprintf("%s/%s", IdentityZonesEndpoint, identityzoneID))
-	deleted := &IdentityZone{}
+	deleted := &identityZoneWire{}
 	err := a.doJSON(http.MethodDelete, &u, nil, deleted, true)
 	if err != nil {
 		return nil, err
 	}
-	return deleted, nil
+	return (*IdentityZone)(deleted), nil
 }
 
 // ListIdentityZones fetches all of the IdentityZone records.
@@ -71,10 +71,17 @@ func (a *API) DeleteIdentityZone(identityzoneID string) (*IdentityZone, error) {
 // If unsuccessful, ListIdentityZones returns the error.
 func (a *API) ListIdentityZones() ([]IdentityZone, error) {
 	u := urlWithPath(*a.TargetURL, IdentityZonesEndpoint)
-	var identityzones []IdentityZone
+	var identityzones []identityZoneWire
 	err := a.doJSON(http.MethodGet, &u, nil, &identityzones, true)
 	if err != nil {
 		return nil, err
 	}
-	return identityzones, nil
+	if identityzones == nil {
+		return nil, nil
+	}
+	zones := make([]IdentityZone, len(identityzones))
+	for i, zone := range identityzones {
+		zones[i] = IdentityZone(zone)
+	}
+	return zones, nil
 }

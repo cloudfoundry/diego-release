@@ -83,13 +83,6 @@ func (u User) Identifier() string {
 	return u.ID
 }
 
-// paginatedUserList is the response from the API for a single page of users.
-type paginatedUserList struct {
-	Page
-	Resources []User   `json:"resources"`
-	Schemas   []string `json:"schemas"`
-}
-
 // GetUserByUsername gets the user with the given username
 // http://docs.cloudfoundry.org/api/uaa/version/4.14.0/index.html#list-with-attribute-filtering.
 func (a *API) GetUserByUsername(username, origin, attributes string) (*User, error) {
