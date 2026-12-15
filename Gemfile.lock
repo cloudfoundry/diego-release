@@ -5,14 +5,14 @@ GEM
     bosh-template (2.4.0)
       semi_semantic (~> 1.2.0)
     diff-lcs (1.6.2)
-    json (3.2.0)
+    json (3.3.0)
     language_server-protocol (3.17.0.6)
     lint_roller (1.1.0)
     parallel (1.28.0)
     parser (3.3.14.0)
       ast (~> 2.4.1)
       racc
-    prism (2.1.0)
+    prism (2.3.0)
     racc (1.8.1)
     rainbow (3.1.1)
     regexp_parser (2.13.4)
@@ -60,4 +60,4 @@ DEPENDENCIES
   rubocop
 
 BUNDLED WITH
-  4.1.1
+  4.1.2
