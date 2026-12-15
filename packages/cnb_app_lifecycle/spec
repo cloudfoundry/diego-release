@@ -133,6 +133,8 @@ files:
   - code.cloudfoundry.org/vendor/github.com/aws/aws-sdk-go-v2/internal/auth/smithy/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/aws/aws-sdk-go-v2/internal/configsources/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/aws/aws-sdk-go-v2/internal/context/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/aws/aws-sdk-go-v2/internal/credentials/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/aws/aws-sdk-go-v2/internal/credentials/nonrecoverable/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/aws/aws-sdk-go-v2/internal/endpoints/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/aws/aws-sdk-go-v2/internal/endpoints/awsrulesfn/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/aws/aws-sdk-go-v2/internal/endpoints/v2/*.go # gosub
@@ -187,6 +189,7 @@ files:
   - code.cloudfoundry.org/vendor/github.com/aws/smithy-go/endpoints/private/bdd/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/aws/smithy-go/endpoints/private/rulesfn/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/aws/smithy-go/eventstream/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/aws/smithy-go/internal/bignum/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/aws/smithy-go/internal/errors/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/aws/smithy-go/internal/eventstream/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/aws/smithy-go/internal/serde/*.go # gosub
@@ -196,7 +199,6 @@ files:
   - code.cloudfoundry.org/vendor/github.com/aws/smithy-go/logging/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/aws/smithy-go/metrics/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/aws/smithy-go/middleware/*.go # gosub
-  - code.cloudfoundry.org/vendor/github.com/aws/smithy-go/prelude/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/aws/smithy-go/private/requestcompression/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/aws/smithy-go/ptr/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/aws/smithy-go/rand/*.go # gosub
@@ -334,6 +336,7 @@ files:
   - code.cloudfoundry.org/vendor/github.com/klauspost/compress/internal/cpuinfo/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/klauspost/compress/internal/cpuinfo/*.s # gosub
   - code.cloudfoundry.org/vendor/github.com/klauspost/compress/internal/le/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/klauspost/compress/internal/pool/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/klauspost/compress/internal/regmask/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/klauspost/compress/internal/snapref/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/klauspost/compress/zstd/*.go # gosub

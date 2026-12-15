@@ -128,6 +128,8 @@ files:
   - code.cloudfoundry.org/vendor/github.com/aws/aws-sdk-go-v2/internal/auth/smithy/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/aws/aws-sdk-go-v2/internal/configsources/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/aws/aws-sdk-go-v2/internal/context/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/aws/aws-sdk-go-v2/internal/credentials/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/aws/aws-sdk-go-v2/internal/credentials/nonrecoverable/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/aws/aws-sdk-go-v2/internal/endpoints/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/aws/aws-sdk-go-v2/internal/endpoints/awsrulesfn/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/aws/aws-sdk-go-v2/internal/endpoints/v2/*.go # gosub
@@ -182,6 +184,7 @@ files:
   - code.cloudfoundry.org/vendor/github.com/aws/smithy-go/endpoints/private/bdd/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/aws/smithy-go/endpoints/private/rulesfn/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/aws/smithy-go/eventstream/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/aws/smithy-go/internal/bignum/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/aws/smithy-go/internal/errors/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/aws/smithy-go/internal/eventstream/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/aws/smithy-go/internal/serde/*.go # gosub
@@ -191,7 +194,6 @@ files:
   - code.cloudfoundry.org/vendor/github.com/aws/smithy-go/logging/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/aws/smithy-go/metrics/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/aws/smithy-go/middleware/*.go # gosub
-  - code.cloudfoundry.org/vendor/github.com/aws/smithy-go/prelude/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/aws/smithy-go/private/requestcompression/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/aws/smithy-go/ptr/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/aws/smithy-go/rand/*.go # gosub
@@ -373,6 +375,42 @@ files:
   - code.cloudfoundry.org/vendor/github.com/go-logr/logr/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/go-logr/logr/funcr/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/go-logr/stdr/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/go-openapi/core/json/expressions/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/go-openapi/core/json/internal/utf8x/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/go-openapi/core/json/internal/utf8x/*.s # gosub
+  - code.cloudfoundry.org/vendor/github.com/go-openapi/core/json/lexers/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/go-openapi/core/json/lexers/default-lexer/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/go-openapi/core/json/lexers/default-lexer/internal/input/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/go-openapi/core/json/lexers/default-lexer/internal/strscan/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/go-openapi/core/json/lexers/default-lexer/internal/strscan/*.s # gosub
+  - code.cloudfoundry.org/vendor/github.com/go-openapi/core/json/lexers/default-lexer/internal/swar/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/go-openapi/core/json/lexers/error-codes/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/go-openapi/core/json/lexers/internal/scan/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/go-openapi/core/json/lexers/token/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/go-openapi/core/json/stores/values/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/go-openapi/core/json/types/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/go-openapi/go-yaml/ast/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/go-openapi/go-yaml/codec/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/go-openapi/go-yaml/codec/internal/astutils/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/go-openapi/go-yaml/codec/internal/codecutils/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/go-openapi/go-yaml/codec/internal/structfields/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/go-openapi/go-yaml/errors/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/go-openapi/go-yaml/internal/excerpt/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/go-openapi/go-yaml/internal/format/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/go-openapi/go-yaml/internal/limits/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/go-openapi/go-yaml/internal/nocopy/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/go-openapi/go-yaml/internal/parserpool/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/go-openapi/go-yaml/internal/probe/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/go-openapi/go-yaml/internal/scanner/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/go-openapi/go-yaml/internal/scanner/swar/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/go-openapi/go-yaml/internal/tokenarena/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/go-openapi/go-yaml/internal/yamlpath/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/go-openapi/go-yaml/parser/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/go-openapi/go-yaml/parser/internal/arena/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/go-openapi/go-yaml/parser/internal/group/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/go-openapi/go-yaml/parser/internal/key/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/go-openapi/go-yaml/parser/internal/probe/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/go-openapi/go-yaml/token/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/go-openapi/jsonpointer/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/go-openapi/jsonpointer/jsonname/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/go-openapi/jsonreference/*.go # gosub
@@ -392,6 +430,7 @@ files:
   - code.cloudfoundry.org/vendor/github.com/go-openapi/swag/stringutils/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/go-openapi/swag/typeutils/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/go-openapi/swag/yamlutils/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/go-openapi/swag/yamlutils/internal/legacy/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/godbus/dbus/v5/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/gogo/protobuf/gogoproto/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/gogo/protobuf/proto/*.go # gosub
@@ -419,6 +458,7 @@ files:
   - code.cloudfoundry.org/vendor/github.com/klauspost/compress/internal/cpuinfo/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/klauspost/compress/internal/cpuinfo/*.s # gosub
   - code.cloudfoundry.org/vendor/github.com/klauspost/compress/internal/le/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/klauspost/compress/internal/pool/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/klauspost/compress/internal/regmask/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/klauspost/compress/internal/snapref/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/klauspost/compress/zstd/*.go # gosub
@@ -428,6 +468,7 @@ files:
   - code.cloudfoundry.org/vendor/github.com/mitchellh/go-homedir/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/moby/locker/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/moby/sys/mountinfo/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/moby/sys/mountinfo/internal/sys/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/moby/sys/reexec/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/moby/sys/signal/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/moby/sys/user/*.go # gosub
