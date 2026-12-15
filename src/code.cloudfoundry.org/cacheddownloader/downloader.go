@@ -3,6 +3,7 @@ package cacheddownloader
 import (
 	"context"
 	"crypto/tls"
+	"errors"
 	"fmt"
 	"io"
 	"math"
@@ -87,13 +88,25 @@ func (c *idleTimeoutConn) Write(b []byte) (n int, err error) {
 type Downloader struct {
 	client                    *http.Client
 	concurrentDownloadBarrier chan struct{}
+	maxDownloadBytes          int64
 }
 
-func NewDownloader(requestTimeout time.Duration, maxConcurrentDownloads int, tlsConfig *tls.Config) *Downloader {
-	return NewDownloaderWithIdleTimeout(requestTimeout, 10*time.Second, maxConcurrentDownloads, tlsConfig)
+type DownloaderOption func(*Downloader)
+
+// WithMaxDownloadBytes makes downloads larger than maxBytes fail with
+// ErrDownloadTooLarge. Zero means no limit, which is the default.
+// A negative value makes Download return ErrInvalidLimit before any request.
+func WithMaxDownloadBytes(maxBytes int64) DownloaderOption {
+	return func(d *Downloader) {
+		d.maxDownloadBytes = maxBytes
+	}
 }
 
-func NewDownloaderWithIdleTimeout(requestTimeout time.Duration, idleTimeout time.Duration, maxConcurrentDownloads int, tlsConfig *tls.Config) *Downloader {
+func NewDownloader(requestTimeout time.Duration, maxConcurrentDownloads int, tlsConfig *tls.Config, opts ...DownloaderOption) *Downloader {
+	return NewDownloaderWithIdleTimeout(requestTimeout, 10*time.Second, maxConcurrentDownloads, tlsConfig, opts...)
+}
+
+func NewDownloaderWithIdleTimeout(requestTimeout time.Duration, idleTimeout time.Duration, maxConcurrentDownloads int, tlsConfig *tls.Config, opts ...DownloaderOption) *Downloader {
 	transport := &http.Transport{
 		Proxy: http.ProxyFromEnvironment,
 		DialContext: func(ctx context.Context, netw, addr string) (net.Conn, error) {
@@ -117,10 +130,14 @@ func NewDownloaderWithIdleTimeout(requestTimeout time.Duration, idleTimeout time
 		Transport: transport,
 		Timeout:   requestTimeout,
 	}
-	return &Downloader{
+	downloader := &Downloader{
 		client:                    client,
 		concurrentDownloadBarrier: make(chan struct{}, maxConcurrentDownloads),
 	}
+	for _, opt := range opts {
+		opt(downloader)
+	}
+	return downloader
 }
 
 func (downloader *Downloader) Download(
@@ -131,6 +148,9 @@ func (downloader *Downloader) Download(
 	checksum ChecksumInfoType,
 	cancelChan <-chan struct{},
 ) (path string, cachingInfoOut CachingInfoType, err error) {
+	if err := validateLimit("MaxDownloadBytes", downloader.maxDownloadBytes); err != nil {
+		return "", CachingInfoType{}, err
+	}
 
 	startTime := time.Now()
 	logger = logger.Session("download", lager.Data{"host": url.Host})
@@ -157,6 +177,9 @@ func (downloader *Downloader) Download(
 			break
 		}
 		if _, ok := err.(*ChecksumFailedError); ok {
+			break
+		}
+		if errors.Is(err, ErrDownloadTooLarge) {
 			break
 		}
 		logger.Info("retrying", lager.Data{"attempt": attempt})
@@ -234,6 +257,10 @@ func (downloader *Downloader) fetchToFile(
 		return "", CachingInfoType{}, fmt.Errorf("Download failed: Status code %d", resp.StatusCode)
 	}
 
+	if downloader.maxDownloadBytes > 0 && resp.ContentLength > downloader.maxDownloadBytes {
+		return "", CachingInfoType{}, ErrDownloadTooLarge
+	}
+
 	var destinationFile *os.File
 	destinationFile, err = createDestination()
 	if err != nil {
@@ -249,7 +276,7 @@ func (downloader *Downloader) fetchToFile(
 		}
 	}()
 
-	return copyToDestinationFile(logger, destinationFile, resp, checksum, cancelChan)
+	return copyToDestinationFile(logger, destinationFile, resp, checksum, downloader.maxDownloadBytes, cancelChan)
 }
 
 func copyToDestinationFile(
@@ -257,6 +284,7 @@ func copyToDestinationFile(
 	destinationFile *os.File,
 	resp *http.Response,
 	checksum ChecksumInfoType,
+	maxBytes int64,
 	cancelChan <-chan struct{},
 ) (string, CachingInfoType, error) {
 	var err error
@@ -297,8 +325,18 @@ func copyToDestinationFile(
 		ioWriters = append(ioWriters, checksumValidator.hash)
 	}
 
+	var body io.Reader = resp.Body
+	if maxBytes > 0 && maxBytes < math.MaxInt64 {
+		// Read one byte past the limit to tell an exact fit from an overrun.
+		// MaxInt64 cannot accommodate the extra byte.
+		body = io.LimitReader(resp.Body, maxBytes+1)
+	}
+
 	startTime := time.Now()
-	written, err := io.Copy(io.MultiWriter(ioWriters...), resp.Body)
+	written, err := io.Copy(io.MultiWriter(ioWriters...), body)
+	if err == nil && maxBytes > 0 && written > maxBytes {
+		err = ErrDownloadTooLarge
+	}
 
 	if err != nil {
 		logger.Error("copy-failed", err, lager.Data{"duration-ns": time.Since(startTime), "bytes-written": written})

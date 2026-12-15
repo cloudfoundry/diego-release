@@ -6,9 +6,16 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"strconv"
 
 	securejoin "github.com/cyphar/filepath-securejoin"
 )
+
+// MaxSymlinkTargetBytes bounds symlink targets in ZIP, tar, and tgz archives.
+// The filesystem may impose a smaller limit when creating the symlink.
+const MaxSymlinkTargetBytes = 4096
+
+var ErrSymlinkTargetTooLong = fmt.Errorf("symlink target is longer than %d bytes", MaxSymlinkTargetBytes)
 
 type zipExtractor struct{}
 
@@ -81,11 +88,12 @@ func extractZipArchiveFile(file *zip.File, dest string, input io.Reader) error {
 		}
 
 		if fileInfo.Mode()&os.ModeSymlink != 0 {
-			linkName, err := io.ReadAll(input)
+			linkName, err := readZipSymlinkTarget(input)
 			if err != nil {
-				return err
+				return symlinkTargetError(file.Name, err)
 			}
-			return os.Symlink(string(linkName), filePath)
+			// Keep *os.LinkError intact for callers using legacy OS error checks.
+			return os.Symlink(linkName, filePath)
 		}
 
 		fileCopy, err := os.OpenFile(filePath, os.O_RDWR|os.O_CREATE|os.O_TRUNC, fileInfo.Mode())
@@ -101,4 +109,27 @@ func extractZipArchiveFile(file *zip.File, dest string, input io.Reader) error {
 	}
 
 	return nil
+}
+
+func readZipSymlinkTarget(input io.Reader) (string, error) {
+	linkName, err := io.ReadAll(io.LimitReader(input, MaxSymlinkTargetBytes+1))
+	if err != nil {
+		return "", err
+	}
+	if len(linkName) > MaxSymlinkTargetBytes {
+		return "", ErrSymlinkTargetTooLong
+	}
+	return string(linkName), nil
+}
+
+func symlinkTargetError(name string, err error) error {
+	// Truncate before quoting to bound diagnostic allocation, including names
+	// that are much longer than their resolved filesystem paths.
+	const maxEntryNameBytes = 256
+	truncated := ""
+	if len(name) > maxEntryNameBytes {
+		name = name[:maxEntryNameBytes]
+		truncated = "..."
+	}
+	return fmt.Errorf("%s%s: %w", strconv.QuoteToASCII(name), truncated, err)
 }

@@ -153,6 +153,15 @@ properties:
   diego.executor.max_cache_size_in_bytes:
     description: "maximum size of the cache in bytes - this should leave a healthy overhead for temporary items, etc."
     default: 10000000000
+  diego.executor.max_download_size_in_bytes:
+    description: "Maximum size in bytes of a single asset download. Larger downloads fail and are not retried. Keep this above the largest droplet, package or buildpack the platform serves. Set to 0 to disable this limit."
+    default: 10737418240
+  diego.executor.max_expanded_size_in_bytes:
+    description: "Maximum bytes in an asset's intermediate tar file (including raw .tar downloads), and separately in the cumulative file data written when extracting it into the cell cache. Filesystem metadata and allocation overhead are additional. Sparse tar entries are always rejected, even when numeric limits are zero. Set to 0 to disable this byte limit."
+    default: 21474836480
+  diego.executor.max_zip_entries:
+    description: "Maximum entries in a downloaded .zip asset and logical tar entries before returning a stream or extracting into the cell cache, including .tar.gz and raw .tar assets. Root-directory headers count as entries. Sparse tar entries are always rejected, even when numeric limits are zero. Set to 0 to disable this entry limit."
+    default: 1000000
   diego.executor.min_cache_partition_free_bytes:
     description: "Minimum free space in bytes that must remain on the disk where the download cache lives. When actual disk free space falls below this threshold, the cache deletes old downloaded files to recover space. Set to 0 to disable this behavior."
     default: 5368709120

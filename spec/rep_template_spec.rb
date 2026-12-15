@@ -171,6 +171,54 @@ describe 'rep' do
       end
     end
 
+    context 'max_download_size_in_bytes' do
+      it 'defaults to 10_737_418_240' do
+        expect(JSON.parse(rendered_template)['max_download_size_in_bytes']).to eq(10_737_418_240)
+      end
+
+      it 'is configurable' do
+        deployment_manifest_fragment['diego']['executor']['max_download_size_in_bytes'] = 4_294_967_296
+        expect(JSON.parse(rendered_template)['max_download_size_in_bytes']).to eq(4_294_967_296)
+      end
+
+      it 'can be disabled' do
+        deployment_manifest_fragment['diego']['executor']['max_download_size_in_bytes'] = 0
+        expect(JSON.parse(rendered_template)['max_download_size_in_bytes']).to eq(0)
+      end
+    end
+
+    context 'max_expanded_size_in_bytes' do
+      it 'defaults to 21_474_836_480' do
+        expect(JSON.parse(rendered_template)['max_expanded_size_in_bytes']).to eq(21_474_836_480)
+      end
+
+      it 'is configurable' do
+        deployment_manifest_fragment['diego']['executor']['max_expanded_size_in_bytes'] = 12_884_901_888
+        expect(JSON.parse(rendered_template)['max_expanded_size_in_bytes']).to eq(12_884_901_888)
+      end
+
+      it 'can be disabled' do
+        deployment_manifest_fragment['diego']['executor']['max_expanded_size_in_bytes'] = 0
+        expect(JSON.parse(rendered_template)['max_expanded_size_in_bytes']).to eq(0)
+      end
+    end
+
+    context 'max_zip_entries' do
+      it 'defaults to 1_000_000' do
+        expect(JSON.parse(rendered_template)['max_zip_entries']).to eq(1_000_000)
+      end
+
+      it 'is configurable' do
+        deployment_manifest_fragment['diego']['executor']['max_zip_entries'] = 50_000
+        expect(JSON.parse(rendered_template)['max_zip_entries']).to eq(50_000)
+      end
+
+      it 'can be disabled' do
+        deployment_manifest_fragment['diego']['executor']['max_zip_entries'] = 0
+        expect(JSON.parse(rendered_template)['max_zip_entries']).to eq(0)
+      end
+    end
+
     context 'inject_workload_identity' do
       it 'defaults to false' do
         expect(JSON.parse(rendered_template)['inject_workload_identity']).to eq(false)

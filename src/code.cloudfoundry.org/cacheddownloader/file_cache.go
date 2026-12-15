@@ -10,7 +10,6 @@ import (
 	"time"
 
 	"code.cloudfoundry.org/archiver/compressor"
-	"code.cloudfoundry.org/archiver/extractor"
 	"code.cloudfoundry.org/lager/v3"
 )
 
@@ -30,6 +29,7 @@ type FileCache struct {
 	Entries                   map[string]*FileCacheEntry
 	OldEntries                map[string]*FileCacheEntry
 	Seq                       uint64
+	extractionLimits          ExtractionLimits
 }
 
 type FileCacheEntry struct {
@@ -42,8 +42,16 @@ type FileCacheEntry struct {
 	fileInUseCount        int
 }
 
-func NewCache(dir string, maxSizeInBytes, minimumPartitionFreeBytes int64) *FileCache {
-	return &FileCache{
+type CacheOption func(*FileCache)
+
+// WithExtractionLimits bounds tar extraction, including extraction of cached
+// files recovered after a restart. Zero limits preserve the unlimited default.
+func WithExtractionLimits(limits ExtractionLimits) CacheOption {
+	return func(c *FileCache) { c.extractionLimits = limits }
+}
+
+func NewCache(dir string, maxSizeInBytes, minimumPartitionFreeBytes int64, opts ...CacheOption) *FileCache {
+	c := &FileCache{
 		CachedPath:                dir,
 		maxSizeInBytes:            maxSizeInBytes,
 		minimumPartitionFreeBytes: minimumPartitionFreeBytes,
@@ -52,6 +60,10 @@ func NewCache(dir string, maxSizeInBytes, minimumPartitionFreeBytes int64) *File
 		OldEntries:                map[string]*FileCacheEntry{},
 		Seq:                       0,
 	}
+	for _, opt := range opts {
+		opt(c)
+	}
+	return c
 }
 
 func newFileCacheEntry(cachePath string, size int64, cachingInfo CachingInfoType) *FileCacheEntry {
@@ -177,11 +189,11 @@ func (e *FileCacheEntry) readCloser() (*CachedFile, error) {
 	return readCloser, nil
 }
 
-func (e *FileCacheEntry) expandedDirectory() (string, error) {
+func (e *FileCacheEntry) expandedDirectory(limits ExtractionLimits) (string, error) {
 	// if it has not been extracted before expand it!
 	if e.dirDoesNotExist() {
 		e.ExpandedDirectoryPath = e.FilePath + ".d"
-		err := extractTarToDirectory(e.FilePath, e.ExpandedDirectoryPath)
+		err := extractTarToDirectory(e.FilePath, e.ExpandedDirectoryPath, limits)
 		if err != nil {
 			os.RemoveAll(e.ExpandedDirectoryPath)
 			e.ExpandedDirectoryPath = ""
@@ -281,6 +293,9 @@ func (c *FileCache) Add(logger lager.Logger, cacheKey, sourcePath string, size i
 }
 
 func (c *FileCache) AddDirectory(logger lager.Logger, cacheKey, sourcePath string, size int64, cachingInfo CachingInfoType) (string, error) {
+	if err := c.extractionLimits.validate(); err != nil {
+		return "", err
+	}
 	logger = logger.Session("file-cache.add-directory", lager.Data{"cache_key": cacheKey, "source_path": sourcePath, "size": size})
 	lock.Lock()
 	defer lock.Unlock()
@@ -302,12 +317,17 @@ func (c *FileCache) AddDirectory(logger lager.Logger, cacheKey, sourcePath strin
 	}
 
 	newEntry := newFileCacheEntry(cachePath, size, cachingInfo)
+	dir, err := newEntry.expandedDirectory(c.extractionLimits)
+	if err != nil {
+		os.Remove(cachePath)
+		return "", err
+	}
 	c.Entries[cacheKey] = newEntry
 	if oldEntry != nil {
 		oldEntry.decrementUse()
 		c.updateOldEntries(logger, cacheKey, oldEntry)
 	}
-	return newEntry.expandedDirectory()
+	return dir, nil
 }
 
 func (c *FileCache) Get(logger lager.Logger, cacheKey string) (*CachedFile, CachingInfoType, error) {
@@ -337,6 +357,9 @@ func (c *FileCache) Get(logger lager.Logger, cacheKey string) (*CachedFile, Cach
 }
 
 func (c *FileCache) GetDirectory(logger lager.Logger, cacheKey string) (string, CachingInfoType, error) {
+	if err := c.extractionLimits.validate(); err != nil {
+		return "", CachingInfoType{}, err
+	}
 	logger = logger.Session("file-cache.get-directory", lager.Data{"cache_key": cacheKey})
 	lock.Lock()
 	defer lock.Unlock()
@@ -358,8 +381,11 @@ func (c *FileCache) GetDirectory(logger lager.Logger, cacheKey string) (string, 
 	}
 
 	entry.Access = time.Now()
-	dir, err := entry.expandedDirectory()
+	dir, err := entry.expandedDirectory(c.extractionLimits)
 	if err != nil {
+		if expanding {
+			entry.Size = entry.Size / 2
+		}
 		return "", CachingInfoType{}, err
 	}
 
@@ -439,11 +465,6 @@ func (c *FileCache) usedSpace(logger lager.Logger) int64 {
 		space += f.Size
 	}
 	return space
-}
-
-func extractTarToDirectory(sourcePath, destinationDir string) error {
-	e := extractor.NewTar()
-	return e.Extract(sourcePath, destinationDir)
 }
 
 func maxTime() time.Time {
