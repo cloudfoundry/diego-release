@@ -147,24 +147,24 @@ type SAMLConfig struct {
 // CORSPolicy is an identity zone CORSPolicy.
 type CORSPolicy struct {
 	XHRConfiguration struct {
-		AllowedOrigins        []string      `json:"allowedOrigins,omitempty"`
-		AllowedOriginPatterns []interface{} `json:"allowedOriginPatterns,omitempty"`
-		AllowedURIs           []string      `json:"allowedUris,omitempty"`
-		AllowedURIPatterns    []interface{} `json:"allowedUriPatterns,omitempty"`
-		AllowedHeaders        []string      `json:"allowedHeaders,omitempty"`
-		AllowedMethods        []string      `json:"allowedMethods,omitempty"`
-		AllowedCredentials    bool          `json:"allowedCredentials,omitempty"`
-		MaxAge                int           `json:"maxAge,omitempty"`
+		AllowedOrigins        []string `json:"allowedOrigins,omitempty"`
+		AllowedOriginPatterns []any    `json:"allowedOriginPatterns,omitempty"`
+		AllowedURIs           []string `json:"allowedUris,omitempty"`
+		AllowedURIPatterns    []any    `json:"allowedUriPatterns,omitempty"`
+		AllowedHeaders        []string `json:"allowedHeaders,omitempty"`
+		AllowedMethods        []string `json:"allowedMethods,omitempty"`
+		AllowedCredentials    bool     `json:"allowedCredentials,omitempty"`
+		MaxAge                int      `json:"maxAge,omitempty"`
 	} `json:"xhrConfiguration,omitempty"`
 	DefaultConfiguration struct {
-		AllowedOrigins        []string      `json:"allowedOrigins,omitempty"`
-		AllowedOriginPatterns []interface{} `json:"allowedOriginPatterns,omitempty"`
-		AllowedURIs           []string      `json:"allowedUris,omitempty"`
-		AllowedURIPatterns    []interface{} `json:"allowedUriPatterns,omitempty"`
-		AllowedHeaders        []string      `json:"allowedHeaders,omitempty"`
-		AllowedMethods        []string      `json:"allowedMethods,omitempty"`
-		AllowedCredentials    bool          `json:"allowedCredentials,omitempty"`
-		MaxAge                int           `json:"maxAge,omitempty"`
+		AllowedOrigins        []string `json:"allowedOrigins,omitempty"`
+		AllowedOriginPatterns []any    `json:"allowedOriginPatterns,omitempty"`
+		AllowedURIs           []string `json:"allowedUris,omitempty"`
+		AllowedURIPatterns    []any    `json:"allowedUriPatterns,omitempty"`
+		AllowedHeaders        []string `json:"allowedHeaders,omitempty"`
+		AllowedMethods        []string `json:"allowedMethods,omitempty"`
+		AllowedCredentials    bool     `json:"allowedCredentials,omitempty"`
+		MaxAge                int      `json:"maxAge,omitempty"`
 	} `json:"defaultConfiguration,omitempty"`
 }
 

@@ -67,10 +67,12 @@ files:
   - code.cloudfoundry.org/vendor/github.com/jackc/pgpassfile/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/jackc/pgservicefile/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/jackc/pgx/v5/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/jackc/pgx/v5/internal/connstring/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/jackc/pgx/v5/internal/iobufpool/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/jackc/pgx/v5/internal/pgdatetime/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/jackc/pgx/v5/internal/pgio/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/jackc/pgx/v5/internal/sanitize/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/jackc/pgx/v5/internal/sqlscanner/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/jackc/pgx/v5/internal/stmtcache/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/jackc/pgx/v5/pgconn/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/jackc/pgx/v5/pgconn/ctxwatch/*.go # gosub
@@ -104,19 +106,10 @@ files:
   - code.cloudfoundry.org/vendor/golang.org/x/sys/unix/*.go # gosub
   - code.cloudfoundry.org/vendor/golang.org/x/sys/unix/*.s # gosub
   - code.cloudfoundry.org/vendor/golang.org/x/sys/windows/*.go # gosub
-  - code.cloudfoundry.org/vendor/golang.org/x/text/cases/*.go # gosub
-  - code.cloudfoundry.org/vendor/golang.org/x/text/internal/*.go # gosub
-  - code.cloudfoundry.org/vendor/golang.org/x/text/internal/language/*.go # gosub
-  - code.cloudfoundry.org/vendor/golang.org/x/text/internal/language/compact/*.go # gosub
-  - code.cloudfoundry.org/vendor/golang.org/x/text/internal/tag/*.go # gosub
-  - code.cloudfoundry.org/vendor/golang.org/x/text/language/*.go # gosub
-  - code.cloudfoundry.org/vendor/golang.org/x/text/runes/*.go # gosub
   - code.cloudfoundry.org/vendor/golang.org/x/text/secure/bidirule/*.go # gosub
-  - code.cloudfoundry.org/vendor/golang.org/x/text/secure/precis/*.go # gosub
   - code.cloudfoundry.org/vendor/golang.org/x/text/transform/*.go # gosub
   - code.cloudfoundry.org/vendor/golang.org/x/text/unicode/bidi/*.go # gosub
   - code.cloudfoundry.org/vendor/golang.org/x/text/unicode/norm/*.go # gosub
-  - code.cloudfoundry.org/vendor/golang.org/x/text/width/*.go # gosub
   - code.cloudfoundry.org/vendor/google.golang.org/genproto/googleapis/rpc/status/*.go # gosub
   - code.cloudfoundry.org/vendor/google.golang.org/grpc/*.go # gosub
   - code.cloudfoundry.org/vendor/google.golang.org/grpc/attributes/*.go # gosub

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -28,7 +29,7 @@ type Client struct {
 	Scope                []string        `json:"scope,omitempty"`
 	ResourceIDs          []string        `json:"resource_ids,omitempty"`
 	Authorities          []string        `json:"authorities,omitempty"`
-	AutoApproveRaw       interface{}     `json:"autoapprove,omitempty"`
+	AutoApproveRaw       any             `json:"autoapprove,omitempty"`
 	AccessTokenValidity  int64           `json:"access_token_validity,omitempty"`
 	RefreshTokenValidity int64           `json:"refresh_token_validity,omitempty"`
 	AllowedProviders     []string        `json:"allowedproviders,omitempty"`
@@ -57,11 +58,11 @@ type Client struct {
 func (c *Client) UnmarshalJSON(data []byte) error {
 	type alias Client
 	aux := struct {
-		AllowPublic        interface{}     `json:"allowpublic,omitempty"`
-		ApprovalsDeleted   interface{}     `json:"approvals_deleted,omitempty"`
-		LastModified       interface{}     `json:"lastModified,omitempty"`
-		AllowedProviders   interface{}     `json:"allowedproviders,omitempty"`
-		RequiredUserGroups interface{}     `json:"required_user_groups,omitempty"`
+		AllowPublic        any             `json:"allowpublic,omitempty"`
+		ApprovalsDeleted   any             `json:"approvals_deleted,omitempty"`
+		LastModified       any             `json:"lastModified,omitempty"`
+		AllowedProviders   any             `json:"allowedproviders,omitempty"`
+		RequiredUserGroups any             `json:"required_user_groups,omitempty"`
 		ResourceIDs        json.RawMessage `json:"resource_ids,omitempty"`
 		*alias
 	}{
@@ -94,7 +95,7 @@ func (c *Client) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-func clientRawToBool(v interface{}) bool {
+func clientRawToBool(v any) bool {
 	switch t := v.(type) {
 	case bool:
 		return t
@@ -108,7 +109,7 @@ func clientRawToBool(v interface{}) bool {
 	return false
 }
 
-func clientRawToInt64(v interface{}) int64 {
+func clientRawToInt64(v any) int64 {
 	switch t := v.(type) {
 	case float64:
 		return int64(t)
@@ -123,14 +124,14 @@ func clientRawToInt64(v interface{}) int64 {
 }
 
 // clientRawToStringSlice handles the fact that a JSON array decoded into an
-// interface{} becomes []interface{}, not []string.
-func clientRawToStringSlice(v interface{}) []string {
+// any becomes []any, not []string.
+func clientRawToStringSlice(v any) []string {
 	switch t := v.(type) {
 	case nil:
 		return nil
 	case string:
 		return []string{t}
-	case []interface{}:
+	case []any:
 		result := make([]string, 0, len(t))
 		for _, item := range t {
 			if s, ok := item.(string); ok {
@@ -149,7 +150,7 @@ func (c Client) Identifier() string {
 
 // AutoApprove tolerates UAA responses that encode autoapprove as a JSON
 // boolean, string, or array (a JSON array decoded into AutoApproveRaw
-// becomes []interface{}, not []string).
+// becomes []any, not []string).
 func (c Client) AutoApprove() []string {
 	switch t := c.AutoApproveRaw.(type) {
 	case bool:
@@ -158,7 +159,7 @@ func (c Client) AutoApprove() []string {
 		return []string{t}
 	case []string:
 		return t
-	case []interface{}:
+	case []any:
 		result := make([]string, 0, len(t))
 		for _, item := range t {
 			if s, ok := item.(string); ok {
@@ -191,7 +192,7 @@ func errorMissingValue(value string) error {
 }
 
 func requireRedirectURIForGrantType(c *Client, grantType GrantType) error {
-	if contains(c.AuthorizedGrantTypes, string(grantType)) {
+	if slices.Contains(c.AuthorizedGrantTypes, string(grantType)) {
 		if len(c.RedirectURI) == 0 {
 			return errorMissingValueForGrantType("redirect_uri", grantType)
 		}
@@ -200,7 +201,7 @@ func requireRedirectURIForGrantType(c *Client, grantType GrantType) error {
 }
 
 func requireClientSecretForGrantType(c *Client, grantType GrantType) error {
-	if contains(c.AuthorizedGrantTypes, string(grantType)) {
+	if slices.Contains(c.AuthorizedGrantTypes, string(grantType)) {
 		if c.ClientSecret == "" {
 			return errorMissingValueForGrantType("client_secret", grantType)
 		}

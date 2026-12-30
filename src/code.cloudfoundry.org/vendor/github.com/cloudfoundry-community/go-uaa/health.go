@@ -8,6 +8,8 @@ func (a *API) IsHealthy() (bool, error) {
 	if err != nil {
 		return false, err
 	}
+	defer resp.Body.Close()
+
 	if resp.StatusCode == 200 {
 		return true, nil
 	}

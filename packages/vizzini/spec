@@ -53,15 +53,19 @@ files:
   - code.cloudfoundry.org/vendor/github.com/onsi/ginkgo/v2/ginkgo/command/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/onsi/ginkgo/v2/ginkgo/generators/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/onsi/ginkgo/v2/ginkgo/internal/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/onsi/ginkgo/v2/ginkgo/internal/planfile/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/onsi/ginkgo/v2/ginkgo/labels/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/onsi/ginkgo/v2/ginkgo/outline/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/onsi/ginkgo/v2/ginkgo/run/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/onsi/ginkgo/v2/ginkgo/unfocus/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/onsi/ginkgo/v2/ginkgo/watch/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/onsi/ginkgo/v2/internal/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/onsi/ginkgo/v2/internal/focusfailures/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/onsi/ginkgo/v2/internal/global/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/onsi/ginkgo/v2/internal/interrupt_handler/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/onsi/ginkgo/v2/internal/parallel_support/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/onsi/ginkgo/v2/internal/planlayers/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/onsi/ginkgo/v2/internal/planreport/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/onsi/ginkgo/v2/internal/reporters/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/onsi/ginkgo/v2/internal/testingtproxy/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/onsi/ginkgo/v2/reporters/*.go # gosub

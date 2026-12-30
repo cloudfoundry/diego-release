@@ -8,6 +8,7 @@ files:
   - code.cloudfoundry.org/go.mod
   - code.cloudfoundry.org/go.sum
   - code.cloudfoundry.org/vendor/modules.txt
+  - code.cloudfoundry.org/vendor/buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate/*.go # gosub
   - code.cloudfoundry.org/vendor/cel.dev/expr/*.go # gosub
   - code.cloudfoundry.org/vendor/code.cloudfoundry.org/archiver/compressor/*.go # gosub
   - code.cloudfoundry.org/vendor/code.cloudfoundry.org/bbs/*.go # gosub
@@ -227,6 +228,7 @@ files:
   - code.cloudfoundry.org/vendor/github.com/cncf/xds/go/xds/core/v3/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/cncf/xds/go/xds/type/matcher/v3/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/cncf/xds/go/xds/type/v3/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/containerd/callscreen/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/containerd/containerd/api/runtime/sandbox/v1/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/containerd/containerd/api/services/containers/v1/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/containerd/containerd/api/services/content/v1/*.go # gosub
@@ -258,6 +260,7 @@ files:
   - code.cloudfoundry.org/vendor/github.com/containerd/containerd/v2/core/images/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/containerd/containerd/v2/core/images/archive/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/containerd/containerd/v2/core/images/usage/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/containerd/containerd/v2/core/internal/traversal/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/containerd/containerd/v2/core/introspection/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/containerd/containerd/v2/core/introspection/proxy/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/containerd/containerd/v2/core/leases/*.go # gosub
@@ -283,6 +286,7 @@ files:
   - code.cloudfoundry.org/vendor/github.com/containerd/containerd/v2/internal/fsview/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/containerd/containerd/v2/internal/kmutex/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/containerd/containerd/v2/internal/lazyregexp/*.go # gosub
+  - code.cloudfoundry.org/vendor/github.com/containerd/containerd/v2/internal/netpolicy/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/containerd/containerd/v2/internal/randutil/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/containerd/containerd/v2/internal/userns/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/containerd/containerd/v2/pkg/archive/*.go # gosub
@@ -337,8 +341,6 @@ files:
   - code.cloudfoundry.org/vendor/github.com/cyphar/filepath-securejoin/pathrs-lite/procfs/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/davecgh/go-spew/spew/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/distribution/reference/*.go # gosub
-  - code.cloudfoundry.org/vendor/github.com/emicklei/go-restful/v3/*.go # gosub
-  - code.cloudfoundry.org/vendor/github.com/emicklei/go-restful/v3/log/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/envoyproxy/go-control-plane/envoy/annotations/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/envoyproxy/go-control-plane/envoy/config/accesslog/v3/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/envoyproxy/go-control-plane/envoy/config/bootstrap/v3/*.go # gosub
@@ -374,62 +376,16 @@ files:
   - code.cloudfoundry.org/vendor/github.com/go-logr/logr/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/go-logr/logr/funcr/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/go-logr/stdr/*.go # gosub
-  - code.cloudfoundry.org/vendor/github.com/go-openapi/core/json/expressions/*.go # gosub
-  - code.cloudfoundry.org/vendor/github.com/go-openapi/core/json/internal/utf8x/*.go # gosub
-  - code.cloudfoundry.org/vendor/github.com/go-openapi/core/json/internal/utf8x/*.s # gosub
-  - code.cloudfoundry.org/vendor/github.com/go-openapi/core/json/lexers/*.go # gosub
-  - code.cloudfoundry.org/vendor/github.com/go-openapi/core/json/lexers/default-lexer/*.go # gosub
-  - code.cloudfoundry.org/vendor/github.com/go-openapi/core/json/lexers/default-lexer/internal/input/*.go # gosub
-  - code.cloudfoundry.org/vendor/github.com/go-openapi/core/json/lexers/default-lexer/internal/strscan/*.go # gosub
-  - code.cloudfoundry.org/vendor/github.com/go-openapi/core/json/lexers/default-lexer/internal/strscan/*.s # gosub
-  - code.cloudfoundry.org/vendor/github.com/go-openapi/core/json/lexers/default-lexer/internal/swar/*.go # gosub
-  - code.cloudfoundry.org/vendor/github.com/go-openapi/core/json/lexers/error-codes/*.go # gosub
-  - code.cloudfoundry.org/vendor/github.com/go-openapi/core/json/lexers/internal/scan/*.go # gosub
-  - code.cloudfoundry.org/vendor/github.com/go-openapi/core/json/lexers/token/*.go # gosub
-  - code.cloudfoundry.org/vendor/github.com/go-openapi/core/json/stores/values/*.go # gosub
-  - code.cloudfoundry.org/vendor/github.com/go-openapi/core/json/types/*.go # gosub
-  - code.cloudfoundry.org/vendor/github.com/go-openapi/go-yaml/ast/*.go # gosub
-  - code.cloudfoundry.org/vendor/github.com/go-openapi/go-yaml/codec/*.go # gosub
-  - code.cloudfoundry.org/vendor/github.com/go-openapi/go-yaml/codec/internal/astutils/*.go # gosub
-  - code.cloudfoundry.org/vendor/github.com/go-openapi/go-yaml/codec/internal/codecutils/*.go # gosub
-  - code.cloudfoundry.org/vendor/github.com/go-openapi/go-yaml/codec/internal/structfields/*.go # gosub
-  - code.cloudfoundry.org/vendor/github.com/go-openapi/go-yaml/errors/*.go # gosub
-  - code.cloudfoundry.org/vendor/github.com/go-openapi/go-yaml/internal/excerpt/*.go # gosub
-  - code.cloudfoundry.org/vendor/github.com/go-openapi/go-yaml/internal/format/*.go # gosub
-  - code.cloudfoundry.org/vendor/github.com/go-openapi/go-yaml/internal/limits/*.go # gosub
-  - code.cloudfoundry.org/vendor/github.com/go-openapi/go-yaml/internal/nocopy/*.go # gosub
-  - code.cloudfoundry.org/vendor/github.com/go-openapi/go-yaml/internal/parserpool/*.go # gosub
-  - code.cloudfoundry.org/vendor/github.com/go-openapi/go-yaml/internal/probe/*.go # gosub
-  - code.cloudfoundry.org/vendor/github.com/go-openapi/go-yaml/internal/scanner/*.go # gosub
-  - code.cloudfoundry.org/vendor/github.com/go-openapi/go-yaml/internal/scanner/swar/*.go # gosub
-  - code.cloudfoundry.org/vendor/github.com/go-openapi/go-yaml/internal/tokenarena/*.go # gosub
-  - code.cloudfoundry.org/vendor/github.com/go-openapi/go-yaml/internal/yamlpath/*.go # gosub
-  - code.cloudfoundry.org/vendor/github.com/go-openapi/go-yaml/parser/*.go # gosub
-  - code.cloudfoundry.org/vendor/github.com/go-openapi/go-yaml/parser/internal/arena/*.go # gosub
-  - code.cloudfoundry.org/vendor/github.com/go-openapi/go-yaml/parser/internal/group/*.go # gosub
-  - code.cloudfoundry.org/vendor/github.com/go-openapi/go-yaml/parser/internal/key/*.go # gosub
-  - code.cloudfoundry.org/vendor/github.com/go-openapi/go-yaml/parser/internal/probe/*.go # gosub
-  - code.cloudfoundry.org/vendor/github.com/go-openapi/go-yaml/token/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/go-openapi/jsonpointer/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/go-openapi/jsonpointer/jsonname/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/go-openapi/jsonreference/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/go-openapi/jsonreference/internal/*.go # gosub
-  - code.cloudfoundry.org/vendor/github.com/go-openapi/swag/*.go # gosub
-  - code.cloudfoundry.org/vendor/github.com/go-openapi/swag/cmdutils/*.go # gosub
-  - code.cloudfoundry.org/vendor/github.com/go-openapi/swag/conv/*.go # gosub
-  - code.cloudfoundry.org/vendor/github.com/go-openapi/swag/fileutils/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/go-openapi/swag/jsonutils/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/go-openapi/swag/jsonutils/adapters/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/go-openapi/swag/jsonutils/adapters/ifaces/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/go-openapi/swag/jsonutils/adapters/stdlib/json/*.go # gosub
-  - code.cloudfoundry.org/vendor/github.com/go-openapi/swag/loading/*.go # gosub
-  - code.cloudfoundry.org/vendor/github.com/go-openapi/swag/mangling/*.go # gosub
-  - code.cloudfoundry.org/vendor/github.com/go-openapi/swag/netutils/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/go-openapi/swag/pools/*.go # gosub
-  - code.cloudfoundry.org/vendor/github.com/go-openapi/swag/stringutils/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/go-openapi/swag/typeutils/*.go # gosub
-  - code.cloudfoundry.org/vendor/github.com/go-openapi/swag/yamlutils/*.go # gosub
-  - code.cloudfoundry.org/vendor/github.com/go-openapi/swag/yamlutils/internal/legacy/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/godbus/dbus/v5/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/gogo/protobuf/gogoproto/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/gogo/protobuf/proto/*.go # gosub
@@ -447,7 +403,6 @@ files:
   - code.cloudfoundry.org/vendor/github.com/google/uuid/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/hashicorp/errwrap/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/hashicorp/go-multierror/*.go # gosub
-  - code.cloudfoundry.org/vendor/github.com/json-iterator/go/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/klauspost/compress/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/klauspost/compress/flate/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/klauspost/compress/fse/*.go # gosub
@@ -472,9 +427,6 @@ files:
   - code.cloudfoundry.org/vendor/github.com/moby/sys/signal/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/moby/sys/user/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/moby/sys/userns/*.go # gosub
-  - code.cloudfoundry.org/vendor/github.com/modern-go/concurrent/*.go # gosub
-  - code.cloudfoundry.org/vendor/github.com/modern-go/reflect2/*.go # gosub
-  - code.cloudfoundry.org/vendor/github.com/modern-go/reflect2/*.s # gosub
   - code.cloudfoundry.org/vendor/github.com/munnerz/goautoneg/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/nu7hatch/gouuid/*.go # gosub
   - code.cloudfoundry.org/vendor/github.com/opencontainers/cgroups/*.go # gosub
@@ -694,6 +646,7 @@ files:
   - code.cloudfoundry.org/vendor/k8s.io/api/authentication/v1alpha1/*.go # gosub
   - code.cloudfoundry.org/vendor/k8s.io/api/authentication/v1beta1/*.go # gosub
   - code.cloudfoundry.org/vendor/k8s.io/api/authorization/v1/*.go # gosub
+  - code.cloudfoundry.org/vendor/k8s.io/api/authorization/v1alpha1/*.go # gosub
   - code.cloudfoundry.org/vendor/k8s.io/api/authorization/v1beta1/*.go # gosub
   - code.cloudfoundry.org/vendor/k8s.io/api/autoscaling/v1/*.go # gosub
   - code.cloudfoundry.org/vendor/k8s.io/api/autoscaling/v2/*.go # gosub
@@ -738,6 +691,7 @@ files:
   - code.cloudfoundry.org/vendor/k8s.io/api/storage/v1beta1/*.go # gosub
   - code.cloudfoundry.org/vendor/k8s.io/api/storagemigration/v1/*.go # gosub
   - code.cloudfoundry.org/vendor/k8s.io/api/storagemigration/v1beta1/*.go # gosub
+  - code.cloudfoundry.org/vendor/k8s.io/apiextensions-api/pkg/apis/apiextensions/v1/*.go # gosub
   - code.cloudfoundry.org/vendor/k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/*.go # gosub
   - code.cloudfoundry.org/vendor/k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1/*.go # gosub
   - code.cloudfoundry.org/vendor/k8s.io/apimachinery/pkg/api/equality/*.go # gosub
@@ -774,6 +728,7 @@ files:
   - code.cloudfoundry.org/vendor/k8s.io/apimachinery/pkg/runtime/serializer/streaming/*.go # gosub
   - code.cloudfoundry.org/vendor/k8s.io/apimachinery/pkg/runtime/serializer/versioning/*.go # gosub
   - code.cloudfoundry.org/vendor/k8s.io/apimachinery/pkg/selection/*.go # gosub
+  - code.cloudfoundry.org/vendor/k8s.io/apimachinery/pkg/sharding/*.go # gosub
   - code.cloudfoundry.org/vendor/k8s.io/apimachinery/pkg/types/*.go # gosub
   - code.cloudfoundry.org/vendor/k8s.io/apimachinery/pkg/util/cache/*.go # gosub
   - code.cloudfoundry.org/vendor/k8s.io/apimachinery/pkg/util/diff/*.go # gosub
@@ -941,6 +896,7 @@ files:
   - code.cloudfoundry.org/vendor/k8s.io/client-go/kubernetes/typed/authentication/v1alpha1/*.go # gosub
   - code.cloudfoundry.org/vendor/k8s.io/client-go/kubernetes/typed/authentication/v1beta1/*.go # gosub
   - code.cloudfoundry.org/vendor/k8s.io/client-go/kubernetes/typed/authorization/v1/*.go # gosub
+  - code.cloudfoundry.org/vendor/k8s.io/client-go/kubernetes/typed/authorization/v1alpha1/*.go # gosub
   - code.cloudfoundry.org/vendor/k8s.io/client-go/kubernetes/typed/authorization/v1beta1/*.go # gosub
   - code.cloudfoundry.org/vendor/k8s.io/client-go/kubernetes/typed/autoscaling/v1/*.go # gosub
   - code.cloudfoundry.org/vendor/k8s.io/client-go/kubernetes/typed/autoscaling/v2/*.go # gosub
@@ -1088,15 +1044,8 @@ files:
   - code.cloudfoundry.org/vendor/k8s.io/kube-openapi/pkg/common/*.go # gosub
   - code.cloudfoundry.org/vendor/k8s.io/kube-openapi/pkg/handler3/*.go # gosub
   - code.cloudfoundry.org/vendor/k8s.io/kube-openapi/pkg/internal/*.go # gosub
-  - code.cloudfoundry.org/vendor/k8s.io/kube-openapi/pkg/internal/third_party/go-json-experiment/json/*.go # gosub
-  - code.cloudfoundry.org/vendor/k8s.io/kube-openapi/pkg/internal/third_party/go-json-experiment/json/internal/*.go # gosub
-  - code.cloudfoundry.org/vendor/k8s.io/kube-openapi/pkg/internal/third_party/go-json-experiment/json/internal/jsonflags/*.go # gosub
-  - code.cloudfoundry.org/vendor/k8s.io/kube-openapi/pkg/internal/third_party/go-json-experiment/json/internal/jsonopts/*.go # gosub
-  - code.cloudfoundry.org/vendor/k8s.io/kube-openapi/pkg/internal/third_party/go-json-experiment/json/internal/jsonwire/*.go # gosub
-  - code.cloudfoundry.org/vendor/k8s.io/kube-openapi/pkg/internal/third_party/go-json-experiment/json/jsontext/*.go # gosub
   - code.cloudfoundry.org/vendor/k8s.io/kube-openapi/pkg/schemaconv/*.go # gosub
   - code.cloudfoundry.org/vendor/k8s.io/kube-openapi/pkg/spec3/*.go # gosub
-  - code.cloudfoundry.org/vendor/k8s.io/kube-openapi/pkg/util/*.go # gosub
   - code.cloudfoundry.org/vendor/k8s.io/kube-openapi/pkg/util/proto/*.go # gosub
   - code.cloudfoundry.org/vendor/k8s.io/kube-openapi/pkg/validation/spec/*.go # gosub
   - code.cloudfoundry.org/vendor/k8s.io/kubelet/pkg/apis/stats/v1alpha1/*.go # gosub
@@ -1144,9 +1093,10 @@ files:
   - code.cloudfoundry.org/vendor/sigs.k8s.io/json/internal/golang/encoding/json/*.go # gosub
   - code.cloudfoundry.org/vendor/sigs.k8s.io/randfill/*.go # gosub
   - code.cloudfoundry.org/vendor/sigs.k8s.io/randfill/bytesource/*.go # gosub
-  - code.cloudfoundry.org/vendor/sigs.k8s.io/structured-merge-diff/v6/fieldpath/*.go # gosub
-  - code.cloudfoundry.org/vendor/sigs.k8s.io/structured-merge-diff/v6/merge/*.go # gosub
-  - code.cloudfoundry.org/vendor/sigs.k8s.io/structured-merge-diff/v6/schema/*.go # gosub
-  - code.cloudfoundry.org/vendor/sigs.k8s.io/structured-merge-diff/v6/typed/*.go # gosub
-  - code.cloudfoundry.org/vendor/sigs.k8s.io/structured-merge-diff/v6/value/*.go # gosub
+  - code.cloudfoundry.org/vendor/sigs.k8s.io/structured-merge-diff/v7/fieldpath/*.go # gosub
+  - code.cloudfoundry.org/vendor/sigs.k8s.io/structured-merge-diff/v7/internal/json/*.go # gosub
+  - code.cloudfoundry.org/vendor/sigs.k8s.io/structured-merge-diff/v7/merge/*.go # gosub
+  - code.cloudfoundry.org/vendor/sigs.k8s.io/structured-merge-diff/v7/schema/*.go # gosub
+  - code.cloudfoundry.org/vendor/sigs.k8s.io/structured-merge-diff/v7/typed/*.go # gosub
+  - code.cloudfoundry.org/vendor/sigs.k8s.io/structured-merge-diff/v7/value/*.go # gosub
   - code.cloudfoundry.org/vendor/sigs.k8s.io/yaml/*.go # gosub

@@ -44,7 +44,7 @@ type KeysMatcher struct {
 type Keys map[any]types.GomegaMatcher
 
 func (m *KeysMatcher) Match(actual any) (success bool, err error) {
-	if reflect.TypeOf(actual).Kind() != reflect.Map {
+	if reflect.ValueOf(actual).Kind() != reflect.Map {
 		return false, fmt.Errorf("%v is type %T, expected map", actual, actual)
 	}
 
@@ -113,7 +113,7 @@ func (m *KeysMatcher) FailureMessage(actual any) (message string) {
 	for i := range m.failures {
 		failures[i] = m.failures[i].Error()
 	}
-	return format.Message(reflect.TypeOf(actual).Name(),
+	return format.Message(actual,
 		fmt.Sprintf("to match keys: {\n%v\n}\n", strings.Join(failures, "\n")))
 }
 
