@@ -6,7 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"io/ioutil"
+
 	"mime"
 	"net/http"
 	"net/url"
@@ -32,7 +32,7 @@ func retrieveToken(ctx context.Context, ClientID, ClientSecret, TokenURL string,
 	if err != nil {
 		return nil, err
 	}
-	body, err := ioutil.ReadAll(io.LimitReader(r.Body, 1<<20))
+	body, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
 	r.Body.Close()
 	if err != nil {
 		return nil, fmt.Errorf("oauth2: cannot fetch token: %v", err)
@@ -79,7 +79,7 @@ func retrieveToken(ctx context.Context, ClientID, ClientSecret, TokenURL string,
 			TokenType:    tj.TokenType,
 			RefreshToken: tj.RefreshToken,
 			Expiry:       tj.expiry(),
-			Raw:          make(map[string]interface{}),
+			Raw:          make(map[string]any),
 		}
 		err = json.Unmarshal(body, &token.Raw) // no error checks for optional fields
 		if err != nil {
@@ -142,7 +142,7 @@ type internalToken struct {
 
 	// Raw optionally contains extra metadata from the server
 	// when updating a token.
-	Raw interface{}
+	Raw any
 }
 
 // Config describes a Resource Owner Password Credentials OAuth2 flow, with the

@@ -3,7 +3,7 @@ package uaa
 import (
 	"bufio"
 	"fmt"
-	"io/ioutil"
+	"io"
 	"net/http"
 	"net/http/httputil"
 	"net/textproto"
@@ -36,7 +36,7 @@ func (a *API) Curl(path string, method string, data string, headers []string) (s
 	headerBytes, _ := httputil.DumpResponse(resp, false)
 	resHeaders := string(headerBytes)
 
-	bytes, err := ioutil.ReadAll(resp.Body)
+	bytes, err := io.ReadAll(resp.Body)
 	if err != nil && a.verbose {
 		fmt.Printf("%v\n\n", err)
 	}

@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"io/ioutil"
 	"net/http"
 	"net/url"
 	"strings"
@@ -16,14 +15,14 @@ import (
 	"golang.org/x/oauth2"
 )
 
-func (a *API) doJSON(method string, url *url.URL, body io.Reader, response interface{}, needsAuthentication bool) error {
+func (a *API) doJSON(method string, url *url.URL, body io.Reader, response any, needsAuthentication bool) error {
 	if strings.Contains(url.Path, "/Users/") || strings.Contains(url.Path, "/Groups/") && method == "PUT" {
 		return a.doJSONWithHeaders(method, url, map[string]string{"If-Match": "*"}, body, response, needsAuthentication)
 	}
 	return a.doJSONWithHeaders(method, url, nil, body, response, needsAuthentication)
 }
 
-func (a *API) doJSONWithHeaders(method string, url *url.URL, headers map[string]string, body io.Reader, response interface{}, needsAuthentication bool) error {
+func (a *API) doJSONWithHeaders(method string, url *url.URL, headers map[string]string, body io.Reader, response any, needsAuthentication bool) error {
 	req, err := http.NewRequest(method, url.String(), body)
 	if err != nil {
 		return err
@@ -82,7 +81,9 @@ func (a *API) doAndRead(req *http.Request, needsAuthentication bool) ([]byte, er
 		return nil, requestError(req.URL.String())
 	}
 
-	bytes, err := ioutil.ReadAll(resp.Body)
+	defer resp.Body.Close()
+
+	bytes, err := io.ReadAll(resp.Body)
 	if err != nil {
 		if a.verbose {
 			fmt.Printf("%v\n\n", err)

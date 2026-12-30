@@ -1,12 +1,15 @@
+# buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go v1.36.12-20261204210525-474a40234d2e.2
+## explicit; go 1.23
+buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate
 # cel.dev/expr v0.27.0
 ## explicit; go 1.23.0
 cel.dev/expr
-# code.cloudfoundry.org/archiver v0.100.0
+# code.cloudfoundry.org/archiver v0.102.0
 ## explicit; go 1.26.7
 code.cloudfoundry.org/archiver/compressor
 code.cloudfoundry.org/archiver/extractor
 code.cloudfoundry.org/archiver/extractor/test_helper
-# code.cloudfoundry.org/bbs v1.43.0
+# code.cloudfoundry.org/bbs v1.48.0
 ## explicit; go 1.27.3
 code.cloudfoundry.org/bbs
 code.cloudfoundry.org/bbs/cmd/bbs
@@ -34,27 +37,27 @@ code.cloudfoundry.org/bbs/taskworkpool
 code.cloudfoundry.org/bbs/test_helpers
 code.cloudfoundry.org/bbs/test_helpers/sqlrunner
 code.cloudfoundry.org/bbs/trace
-# code.cloudfoundry.org/bbs/encryption v1.37.0
+# code.cloudfoundry.org/bbs/encryption v1.40.0
 ## explicit; go 1.26.7
 code.cloudfoundry.org/bbs/encryption
-# code.cloudfoundry.org/bbs/format v1.25.0
+# code.cloudfoundry.org/bbs/format v1.27.0
 ## explicit; go 1.26.7
 code.cloudfoundry.org/bbs/format
-# code.cloudfoundry.org/bbs/models v1.38.0
+# code.cloudfoundry.org/bbs/models v1.43.0
 ## explicit; go 1.26.7
 code.cloudfoundry.org/bbs/models
 code.cloudfoundry.org/bbs/models/test/model_helpers
-# code.cloudfoundry.org/bytefmt v0.102.0
+# code.cloudfoundry.org/bytefmt v0.104.0
 ## explicit; go 1.26.7
 code.cloudfoundry.org/bytefmt
 # code.cloudfoundry.org/certsplitter v0.100.0
 ## explicit; go 1.26.7
 code.cloudfoundry.org/certsplitter/cmd/certsplitter
-# code.cloudfoundry.org/cfhttp/v2 v2.107.0
+# code.cloudfoundry.org/cfhttp/v2 v2.109.0
 ## explicit; go 1.26.7
 code.cloudfoundry.org/cfhttp/v2
 code.cloudfoundry.org/cfhttp/v2/handlers
-# code.cloudfoundry.org/clock v1.100.0
+# code.cloudfoundry.org/clock v1.102.0
 ## explicit; go 1.26.7
 code.cloudfoundry.org/clock
 code.cloudfoundry.org/clock/fakeclock
@@ -72,11 +75,11 @@ code.cloudfoundry.org/cnbapplifecycle/pkg/errors
 code.cloudfoundry.org/cnbapplifecycle/pkg/keychain
 code.cloudfoundry.org/cnbapplifecycle/pkg/log
 code.cloudfoundry.org/cnbapplifecycle/pkg/staging
-# code.cloudfoundry.org/commandrunner v0.89.0
+# code.cloudfoundry.org/commandrunner v0.91.0
 ## explicit; go 1.26.7
 code.cloudfoundry.org/commandrunner
 code.cloudfoundry.org/commandrunner/linux_command_runner
-# code.cloudfoundry.org/credhub-cli v0.0.0-20261214140243-0105f3e324cb
+# code.cloudfoundry.org/credhub-cli v0.0.0-20261228140224-c874db5e8f3f
 ## explicit; go 1.26.12
 code.cloudfoundry.org/credhub-cli/credhub
 code.cloudfoundry.org/credhub-cli/credhub/auth
@@ -86,32 +89,32 @@ code.cloudfoundry.org/credhub-cli/credhub/credentials/generate
 code.cloudfoundry.org/credhub-cli/credhub/credentials/values
 code.cloudfoundry.org/credhub-cli/credhub/permissions
 code.cloudfoundry.org/credhub-cli/credhub/server
-# code.cloudfoundry.org/debugserver v0.128.0
+# code.cloudfoundry.org/debugserver v0.130.0
 ## explicit; go 1.26.7
 code.cloudfoundry.org/debugserver
-# code.cloudfoundry.org/diego-db-helpers v0.31.0
+# code.cloudfoundry.org/diego-db-helpers v0.33.0
 ## explicit; go 1.26.7
 code.cloudfoundry.org/diego-db-helpers/guidprovider
 code.cloudfoundry.org/diego-db-helpers/sqldb/helpers
 code.cloudfoundry.org/diego-db-helpers/sqldb/helpers/monitor
 code.cloudfoundry.org/diego-db-helpers/testhelpers/sqlrunner
-# code.cloudfoundry.org/diego-logging-client v0.138.0
+# code.cloudfoundry.org/diego-logging-client v0.140.0
 ## explicit; go 1.27.3
 code.cloudfoundry.org/diego-logging-client
 code.cloudfoundry.org/diego-logging-client/testhelpers
-# code.cloudfoundry.org/dockerdriver v0.120.0
+# code.cloudfoundry.org/dockerdriver v0.122.0
 ## explicit; go 1.27.3
 code.cloudfoundry.org/dockerdriver
 code.cloudfoundry.org/dockerdriver/dockerdriverfakes
 code.cloudfoundry.org/dockerdriver/driverhttp
 code.cloudfoundry.org/dockerdriver/utils
-# code.cloudfoundry.org/durationjson v0.102.0
+# code.cloudfoundry.org/durationjson v0.104.0
 ## explicit; go 1.26.7
 code.cloudfoundry.org/durationjson
-# code.cloudfoundry.org/eventhub v0.102.0
+# code.cloudfoundry.org/eventhub v0.104.0
 ## explicit; go 1.26.7
 code.cloudfoundry.org/eventhub
-# code.cloudfoundry.org/garden v0.15.0
+# code.cloudfoundry.org/garden v0.18.0
 ## explicit; go 1.26.7
 code.cloudfoundry.org/garden
 code.cloudfoundry.org/garden/client
@@ -124,15 +127,15 @@ code.cloudfoundry.org/garden/server/bomberman
 code.cloudfoundry.org/garden/server/streamer
 code.cloudfoundry.org/garden/server/timebomb
 code.cloudfoundry.org/garden/transport
-# code.cloudfoundry.org/go-diodes v0.0.0-20261207085124-32242e10e42b
-## explicit; go 1.25.0
+# code.cloudfoundry.org/go-diodes v0.0.0-20261229082059-0a94199ab5f2
+## explicit; go 1.26.7
 code.cloudfoundry.org/go-diodes
 # code.cloudfoundry.org/go-loggregator/v9 v9.2.1
 ## explicit; go 1.21
 code.cloudfoundry.org/go-loggregator/v9
 code.cloudfoundry.org/go-loggregator/v9/rpc/loggregator_v2
 code.cloudfoundry.org/go-loggregator/v9/runtimeemitter
-# code.cloudfoundry.org/goshims v0.125.0
+# code.cloudfoundry.org/goshims v0.127.0
 ## explicit; go 1.26.7
 code.cloudfoundry.org/goshims/filepathshim
 code.cloudfoundry.org/goshims/http_wrap
@@ -160,17 +163,17 @@ code.cloudfoundry.org/k8s-garden-client/pkg/containerd
 code.cloudfoundry.org/k8s-garden-client/pkg/k8sgarden
 code.cloudfoundry.org/k8s-garden-client/pkg/kubelet
 code.cloudfoundry.org/k8s-garden-client/pkg/log
-# code.cloudfoundry.org/lager/v3 v3.99.0
+# code.cloudfoundry.org/lager/v3 v3.101.0
 ## explicit; go 1.26.7
 code.cloudfoundry.org/lager/v3
 code.cloudfoundry.org/lager/v3/internal/truncate
 code.cloudfoundry.org/lager/v3/lagerctx
 code.cloudfoundry.org/lager/v3/lagerflags
 code.cloudfoundry.org/lager/v3/lagertest
-# code.cloudfoundry.org/localip v0.101.0
+# code.cloudfoundry.org/localip v0.103.0
 ## explicit; go 1.26.7
 code.cloudfoundry.org/localip
-# code.cloudfoundry.org/locket v1.26.0
+# code.cloudfoundry.org/locket v1.28.0
 ## explicit; go 1.27.3
 code.cloudfoundry.org/locket
 code.cloudfoundry.org/locket/cmd/locket
@@ -189,7 +192,7 @@ code.cloudfoundry.org/locket/metrics/helpers
 code.cloudfoundry.org/locket/metrics/helpers/helpersfakes
 code.cloudfoundry.org/locket/models
 code.cloudfoundry.org/locket/models/modelsfakes
-# code.cloudfoundry.org/routing-api v0.27.0
+# code.cloudfoundry.org/routing-api v0.30.0
 ## explicit; go 1.27.3
 code.cloudfoundry.org/routing-api
 code.cloudfoundry.org/routing-api/admin
@@ -205,12 +208,12 @@ code.cloudfoundry.org/routing-api/models
 code.cloudfoundry.org/routing-api/trace
 code.cloudfoundry.org/routing-api/uaaclient
 code.cloudfoundry.org/routing-api/uaaclient/fakes
-# code.cloudfoundry.org/routing-info v1.27.0
+# code.cloudfoundry.org/routing-info v1.29.0
 ## explicit; go 1.26.7
 code.cloudfoundry.org/routing-info/cfroutes
 code.cloudfoundry.org/routing-info/internalroutes
 code.cloudfoundry.org/routing-info/tcp_routes
-# code.cloudfoundry.org/tlsconfig v0.76.0
+# code.cloudfoundry.org/tlsconfig v0.77.0
 ## explicit; go 1.27.3
 code.cloudfoundry.org/tlsconfig
 code.cloudfoundry.org/tlsconfig/certtest
@@ -388,8 +391,8 @@ github.com/antithesishq/antithesis-sdk-go/internal/json
 ## explicit; go 1.12
 github.com/apex/log
 github.com/apex/log/handlers/memory
-# github.com/aws/aws-sdk-go-v2 v1.50.0
-## explicit; go 1.24
+# github.com/aws/aws-sdk-go-v2 v1.51.4
+## explicit; go 1.25
 github.com/aws/aws-sdk-go-v2/aws
 github.com/aws/aws-sdk-go-v2/aws/defaults
 github.com/aws/aws-sdk-go-v2/aws/middleware
@@ -414,12 +417,12 @@ github.com/aws/aws-sdk-go-v2/internal/strings
 github.com/aws/aws-sdk-go-v2/internal/sync/singleflight
 github.com/aws/aws-sdk-go-v2/internal/timeconv
 github.com/aws/aws-sdk-go-v2/internal/timeouts
-# github.com/aws/aws-sdk-go-v2/config v1.34.0
-## explicit; go 1.24
+# github.com/aws/aws-sdk-go-v2/config v1.34.5
+## explicit; go 1.25
 github.com/aws/aws-sdk-go-v2/config
 github.com/aws/aws-sdk-go-v2/config/internal/ini
-# github.com/aws/aws-sdk-go-v2/credentials v1.22.0
-## explicit; go 1.24
+# github.com/aws/aws-sdk-go-v2/credentials v1.22.5
+## explicit; go 1.25
 github.com/aws/aws-sdk-go-v2/credentials
 github.com/aws/aws-sdk-go-v2/credentials/ec2rolecreds
 github.com/aws/aws-sdk-go-v2/credentials/endpointcreds
@@ -428,65 +431,65 @@ github.com/aws/aws-sdk-go-v2/credentials/logincreds
 github.com/aws/aws-sdk-go-v2/credentials/processcreds
 github.com/aws/aws-sdk-go-v2/credentials/ssocreds
 github.com/aws/aws-sdk-go-v2/credentials/stscreds
-# github.com/aws/aws-sdk-go-v2/feature/ec2/imds v1.20.14
-## explicit; go 1.24
+# github.com/aws/aws-sdk-go-v2/feature/ec2/imds v1.20.19
+## explicit; go 1.25
 github.com/aws/aws-sdk-go-v2/feature/ec2/imds
 github.com/aws/aws-sdk-go-v2/feature/ec2/imds/internal/config
-# github.com/aws/aws-sdk-go-v2/internal/configsources v1.5.17
-## explicit; go 1.24
+# github.com/aws/aws-sdk-go-v2/internal/configsources v1.5.22
+## explicit; go 1.25
 github.com/aws/aws-sdk-go-v2/internal/configsources
-# github.com/aws/aws-sdk-go-v2/internal/endpoints/v2 v2.8.17
-## explicit; go 1.24
+# github.com/aws/aws-sdk-go-v2/internal/endpoints/v2 v2.8.22
+## explicit; go 1.25
 github.com/aws/aws-sdk-go-v2/internal/endpoints/v2
-# github.com/aws/aws-sdk-go-v2/internal/v4a v1.5.17
-## explicit; go 1.24
+# github.com/aws/aws-sdk-go-v2/internal/v4a v1.5.22
+## explicit; go 1.25
 github.com/aws/aws-sdk-go-v2/internal/v4a
 github.com/aws/aws-sdk-go-v2/internal/v4a/internal/crypto
 github.com/aws/aws-sdk-go-v2/internal/v4a/internal/v4
-# github.com/aws/aws-sdk-go-v2/service/ecr v1.72.0
-## explicit; go 1.24
+# github.com/aws/aws-sdk-go-v2/service/ecr v1.72.5
+## explicit; go 1.25
 github.com/aws/aws-sdk-go-v2/service/ecr
 github.com/aws/aws-sdk-go-v2/service/ecr/internal/endpoints
 github.com/aws/aws-sdk-go-v2/service/ecr/schemas
 github.com/aws/aws-sdk-go-v2/service/ecr/types
-# github.com/aws/aws-sdk-go-v2/service/ecrpublic v1.50.0
-## explicit; go 1.24
+# github.com/aws/aws-sdk-go-v2/service/ecrpublic v1.50.5
+## explicit; go 1.25
 github.com/aws/aws-sdk-go-v2/service/ecrpublic
 github.com/aws/aws-sdk-go-v2/service/ecrpublic/internal/endpoints
 github.com/aws/aws-sdk-go-v2/service/ecrpublic/schemas
 github.com/aws/aws-sdk-go-v2/service/ecrpublic/types
-# github.com/aws/aws-sdk-go-v2/service/internal/accept-encoding v1.13.29
-## explicit; go 1.24
+# github.com/aws/aws-sdk-go-v2/service/internal/accept-encoding v1.13.34
+## explicit; go 1.25
 github.com/aws/aws-sdk-go-v2/service/internal/accept-encoding
-# github.com/aws/aws-sdk-go-v2/service/internal/presigned-url v1.14.17
-## explicit; go 1.24
+# github.com/aws/aws-sdk-go-v2/service/internal/presigned-url v1.14.22
+## explicit; go 1.25
 github.com/aws/aws-sdk-go-v2/service/internal/presigned-url
-# github.com/aws/aws-sdk-go-v2/service/signin v1.16.0
-## explicit; go 1.24
+# github.com/aws/aws-sdk-go-v2/service/signin v1.16.5
+## explicit; go 1.25
 github.com/aws/aws-sdk-go-v2/service/signin
 github.com/aws/aws-sdk-go-v2/service/signin/internal/endpoints
 github.com/aws/aws-sdk-go-v2/service/signin/schemas
 github.com/aws/aws-sdk-go-v2/service/signin/types
-# github.com/aws/aws-sdk-go-v2/service/sso v1.41.0
-## explicit; go 1.24
+# github.com/aws/aws-sdk-go-v2/service/sso v1.41.5
+## explicit; go 1.25
 github.com/aws/aws-sdk-go-v2/service/sso
 github.com/aws/aws-sdk-go-v2/service/sso/internal/endpoints
 github.com/aws/aws-sdk-go-v2/service/sso/schemas
 github.com/aws/aws-sdk-go-v2/service/sso/types
-# github.com/aws/aws-sdk-go-v2/service/ssooidc v1.46.0
-## explicit; go 1.24
+# github.com/aws/aws-sdk-go-v2/service/ssooidc v1.46.5
+## explicit; go 1.25
 github.com/aws/aws-sdk-go-v2/service/ssooidc
 github.com/aws/aws-sdk-go-v2/service/ssooidc/internal/endpoints
 github.com/aws/aws-sdk-go-v2/service/ssooidc/schemas
 github.com/aws/aws-sdk-go-v2/service/ssooidc/types
-# github.com/aws/aws-sdk-go-v2/service/sts v1.57.0
-## explicit; go 1.24
+# github.com/aws/aws-sdk-go-v2/service/sts v1.57.5
+## explicit; go 1.25
 github.com/aws/aws-sdk-go-v2/service/sts
 github.com/aws/aws-sdk-go-v2/service/sts/internal/endpoints
 github.com/aws/aws-sdk-go-v2/service/sts/schemas
 github.com/aws/aws-sdk-go-v2/service/sts/types
-# github.com/aws/smithy-go v1.31.0
-## explicit; go 1.24
+# github.com/aws/smithy-go v1.33.1
+## explicit; go 1.25
 github.com/aws/smithy-go
 github.com/aws/smithy-go/auth
 github.com/aws/smithy-go/auth/bearer
@@ -597,7 +600,7 @@ github.com/cactus/go-statsd-client/statsd
 # github.com/cespare/xxhash/v2 v2.3.0
 ## explicit; go 1.11
 github.com/cespare/xxhash/v2
-# github.com/cloudfoundry-community/go-uaa v0.5.3
+# github.com/cloudfoundry-community/go-uaa v0.5.4
 ## explicit; go 1.26.7
 github.com/cloudfoundry-community/go-uaa
 github.com/cloudfoundry-community/go-uaa/passwordcredentials
@@ -619,19 +622,22 @@ github.com/cloudfoundry/dropsonde/runtime_stats
 # github.com/cloudfoundry/go-socks5 v0.0.0-20250423223041-4ad5fea42851
 ## explicit; go 1.21.0
 github.com/cloudfoundry/go-socks5
-# github.com/cloudfoundry/socks5-proxy v0.2.200
+# github.com/cloudfoundry/socks5-proxy v0.2.202
 ## explicit; go 1.26.12
 github.com/cloudfoundry/socks5-proxy
-# github.com/cloudfoundry/sonde-go v0.0.0-20260818080958-d46298cd8513
+# github.com/cloudfoundry/sonde-go v0.0.0-20261229081419-55a72bf13015
 ## explicit; go 1.23
 github.com/cloudfoundry/sonde-go/events
-# github.com/cncf/xds/go v0.0.0-20260202195803-dba9d589def2
+# github.com/cncf/xds/go v0.0.0-20261229163640-f084f7676d01
 ## explicit; go 1.24.6
 github.com/cncf/xds/go/udpa/annotations
 github.com/cncf/xds/go/xds/annotations/v3
 github.com/cncf/xds/go/xds/core/v3
 github.com/cncf/xds/go/xds/type/matcher/v3
 github.com/cncf/xds/go/xds/type/v3
+# github.com/containerd/callscreen v0.1.0
+## explicit; go 1.25.0
+github.com/containerd/callscreen
 # github.com/containerd/cgroups/v3 v3.1.3
 ## explicit; go 1.22.0
 github.com/containerd/cgroups/v3/cgroup1/stats
@@ -657,7 +663,7 @@ github.com/containerd/containerd/api/types
 github.com/containerd/containerd/api/types/runc/options
 github.com/containerd/containerd/api/types/task
 github.com/containerd/containerd/api/types/transfer
-# github.com/containerd/containerd/v2 v2.4.3
+# github.com/containerd/containerd/v2 v2.4.4
 ## explicit; go 1.26.3
 github.com/containerd/containerd/v2/client
 github.com/containerd/containerd/v2/core/containers
@@ -670,6 +676,7 @@ github.com/containerd/containerd/v2/core/events/proxy
 github.com/containerd/containerd/v2/core/images
 github.com/containerd/containerd/v2/core/images/archive
 github.com/containerd/containerd/v2/core/images/usage
+github.com/containerd/containerd/v2/core/internal/traversal
 github.com/containerd/containerd/v2/core/introspection
 github.com/containerd/containerd/v2/core/introspection/proxy
 github.com/containerd/containerd/v2/core/leases
@@ -695,6 +702,7 @@ github.com/containerd/containerd/v2/internal/cleanup
 github.com/containerd/containerd/v2/internal/fsview
 github.com/containerd/containerd/v2/internal/kmutex
 github.com/containerd/containerd/v2/internal/lazyregexp
+github.com/containerd/containerd/v2/internal/netpolicy
 github.com/containerd/containerd/v2/internal/randutil
 github.com/containerd/containerd/v2/internal/userns
 github.com/containerd/containerd/v2/pkg/archive
@@ -870,10 +878,6 @@ github.com/docker/go-units
 # github.com/docker/libtrust v0.0.0-20160708172513-aabc10ec26b7
 ## explicit
 github.com/docker/libtrust
-# github.com/emicklei/go-restful/v3 v3.14.0
-## explicit; go 1.13
-github.com/emicklei/go-restful/v3
-github.com/emicklei/go-restful/v3/log
 # github.com/envoyproxy/go-control-plane/envoy v1.40.1-0.20261014170222-9c4befd3c419
 ## explicit; go 1.26.0
 github.com/envoyproxy/go-control-plane/envoy/annotations
@@ -899,7 +903,7 @@ github.com/envoyproxy/go-control-plane/envoy/type/matcher/v3
 github.com/envoyproxy/go-control-plane/envoy/type/metadata/v3
 github.com/envoyproxy/go-control-plane/envoy/type/tracing/v3
 github.com/envoyproxy/go-control-plane/envoy/type/v3
-# github.com/envoyproxy/protoc-gen-validate v1.3.3
+# github.com/envoyproxy/protoc-gen-validate v1.3.4
 ## explicit; go 1.24.1
 github.com/envoyproxy/protoc-gen-validate/validate
 # github.com/evanphx/json-patch/v5 v5.9.11
@@ -926,92 +930,28 @@ github.com/go-logr/logr/funcr
 # github.com/go-logr/stdr v1.2.2
 ## explicit; go 1.16
 github.com/go-logr/stdr
-# github.com/go-openapi/core/json v0.0.5
+# github.com/go-openapi/go-yaml v0.1.0
 ## explicit; go 1.26.0
-github.com/go-openapi/core/json/expressions
-github.com/go-openapi/core/json/internal/utf8x
-github.com/go-openapi/core/json/lexers
-github.com/go-openapi/core/json/lexers/default-lexer
-github.com/go-openapi/core/json/lexers/default-lexer/internal/input
-github.com/go-openapi/core/json/lexers/default-lexer/internal/strscan
-github.com/go-openapi/core/json/lexers/default-lexer/internal/swar
-github.com/go-openapi/core/json/lexers/error-codes
-github.com/go-openapi/core/json/lexers/internal/scan
-github.com/go-openapi/core/json/lexers/token
-github.com/go-openapi/core/json/stores/values
-github.com/go-openapi/core/json/types
-# github.com/go-openapi/go-yaml v0.0.6
-## explicit; go 1.26.0
-github.com/go-openapi/go-yaml/ast
-github.com/go-openapi/go-yaml/codec
-github.com/go-openapi/go-yaml/codec/internal/astutils
-github.com/go-openapi/go-yaml/codec/internal/codecutils
-github.com/go-openapi/go-yaml/codec/internal/structfields
-github.com/go-openapi/go-yaml/errors
-github.com/go-openapi/go-yaml/internal/excerpt
-github.com/go-openapi/go-yaml/internal/format
-github.com/go-openapi/go-yaml/internal/limits
-github.com/go-openapi/go-yaml/internal/nocopy
-github.com/go-openapi/go-yaml/internal/parserpool
-github.com/go-openapi/go-yaml/internal/probe
-github.com/go-openapi/go-yaml/internal/scanner
-github.com/go-openapi/go-yaml/internal/scanner/swar
-github.com/go-openapi/go-yaml/internal/tokenarena
-github.com/go-openapi/go-yaml/internal/yamlpath
-github.com/go-openapi/go-yaml/parser
-github.com/go-openapi/go-yaml/parser/internal/arena
-github.com/go-openapi/go-yaml/parser/internal/group
-github.com/go-openapi/go-yaml/parser/internal/key
-github.com/go-openapi/go-yaml/parser/internal/probe
-github.com/go-openapi/go-yaml/token
-# github.com/go-openapi/jsonpointer v1.0.4
+# github.com/go-openapi/jsonpointer v1.0.6
 ## explicit; go 1.26.0
 github.com/go-openapi/jsonpointer
 github.com/go-openapi/jsonpointer/jsonname
-# github.com/go-openapi/jsonreference v1.0.4
+# github.com/go-openapi/jsonreference v1.0.5
 ## explicit; go 1.26.0
 github.com/go-openapi/jsonreference
 github.com/go-openapi/jsonreference/internal
-# github.com/go-openapi/swag v0.30.0
-## explicit; go 1.26.0
-github.com/go-openapi/swag
-# github.com/go-openapi/swag/cmdutils v0.30.0
-## explicit; go 1.26.0
-github.com/go-openapi/swag/cmdutils
-# github.com/go-openapi/swag/conv v0.30.0
-## explicit; go 1.26.0
-github.com/go-openapi/swag/conv
-# github.com/go-openapi/swag/fileutils v0.30.0
-## explicit; go 1.26.0
-github.com/go-openapi/swag/fileutils
-# github.com/go-openapi/swag/jsonutils v0.30.0
+# github.com/go-openapi/swag/jsonutils v0.31.0
 ## explicit; go 1.26.0
 github.com/go-openapi/swag/jsonutils
 github.com/go-openapi/swag/jsonutils/adapters
 github.com/go-openapi/swag/jsonutils/adapters/ifaces
 github.com/go-openapi/swag/jsonutils/adapters/stdlib/json
-# github.com/go-openapi/swag/loading v0.30.0
-## explicit; go 1.26.0
-github.com/go-openapi/swag/loading
-# github.com/go-openapi/swag/mangling v0.30.0
-## explicit; go 1.26.0
-github.com/go-openapi/swag/mangling
-# github.com/go-openapi/swag/netutils v0.30.0
-## explicit; go 1.26.0
-github.com/go-openapi/swag/netutils
-# github.com/go-openapi/swag/pools v0.30.0
+# github.com/go-openapi/swag/pools v0.31.0
 ## explicit; go 1.26.0
 github.com/go-openapi/swag/pools
-# github.com/go-openapi/swag/stringutils v0.30.0
-## explicit; go 1.26.0
-github.com/go-openapi/swag/stringutils
-# github.com/go-openapi/swag/typeutils v0.30.0
+# github.com/go-openapi/swag/typeutils v0.31.0
 ## explicit; go 1.26.0
 github.com/go-openapi/swag/typeutils
-# github.com/go-openapi/swag/yamlutils v0.30.0
-## explicit; go 1.26.0
-github.com/go-openapi/swag/yamlutils
-github.com/go-openapi/swag/yamlutils/internal/legacy
 # github.com/go-sql-driver/mysql v1.11.0
 ## explicit; go 1.25.0
 github.com/go-sql-driver/mysql
@@ -1115,7 +1055,7 @@ github.com/google/go-containerregistry/pkg/v1/validate
 github.com/google/go-tpm/legacy/tpm2
 github.com/google/go-tpm/tpmutil
 github.com/google/go-tpm/tpmutil/tbs
-# github.com/google/pprof v0.0.0-20261213200306-ca7c90aa472b
+# github.com/google/pprof v0.0.0-20261229172543-bc282936bd86
 ## explicit; go 1.26.0
 github.com/google/pprof/profile
 # github.com/google/shlex v0.0.0-20191202100458-e7afc7fbc510
@@ -1155,13 +1095,15 @@ github.com/jackc/pgpassfile
 # github.com/jackc/pgservicefile v0.0.0-20240606120523-5a60cdf6a761
 ## explicit; go 1.14
 github.com/jackc/pgservicefile
-# github.com/jackc/pgx/v5 v5.13.0
+# github.com/jackc/pgx/v5 v5.14.1
 ## explicit; go 1.25.0
 github.com/jackc/pgx/v5
+github.com/jackc/pgx/v5/internal/connstring
 github.com/jackc/pgx/v5/internal/iobufpool
 github.com/jackc/pgx/v5/internal/pgdatetime
 github.com/jackc/pgx/v5/internal/pgio
 github.com/jackc/pgx/v5/internal/sanitize
+github.com/jackc/pgx/v5/internal/sqlscanner
 github.com/jackc/pgx/v5/internal/stmtcache
 github.com/jackc/pgx/v5/pgconn
 github.com/jackc/pgx/v5/pgconn/ctxwatch
@@ -1180,9 +1122,6 @@ github.com/jinzhu/inflection
 # github.com/jinzhu/now v1.1.5
 ## explicit; go 1.12
 github.com/jinzhu/now
-# github.com/json-iterator/go v1.1.12
-## explicit; go 1.12
-github.com/json-iterator/go
 # github.com/klauspost/compress v1.21.0
 ## explicit; go 1.25
 github.com/klauspost/compress
@@ -1293,12 +1232,6 @@ github.com/moby/sys/userns
 ## explicit; go 1.18
 github.com/moby/term
 github.com/moby/term/windows
-# github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd
-## explicit
-github.com/modern-go/concurrent
-# github.com/modern-go/reflect2 v1.0.3-0.20250322232337-35a7c28c31ee
-## explicit; go 1.12
-github.com/modern-go/reflect2
 # github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822
 ## explicit
 github.com/munnerz/goautoneg
@@ -1339,8 +1272,8 @@ github.com/nats-io/nuid
 # github.com/nu7hatch/gouuid v0.0.0-20131221200532-179d4d0c4d8d
 ## explicit
 github.com/nu7hatch/gouuid
-# github.com/onsi/ginkgo/v2 v2.37.0
-## explicit; go 1.26.7
+# github.com/onsi/ginkgo/v2 v2.41.1
+## explicit; go 1.26.0
 github.com/onsi/ginkgo/v2
 github.com/onsi/ginkgo/v2/config
 github.com/onsi/ginkgo/v2/formatter
@@ -1350,20 +1283,24 @@ github.com/onsi/ginkgo/v2/ginkgo/build
 github.com/onsi/ginkgo/v2/ginkgo/command
 github.com/onsi/ginkgo/v2/ginkgo/generators
 github.com/onsi/ginkgo/v2/ginkgo/internal
+github.com/onsi/ginkgo/v2/ginkgo/internal/planfile
 github.com/onsi/ginkgo/v2/ginkgo/labels
 github.com/onsi/ginkgo/v2/ginkgo/outline
 github.com/onsi/ginkgo/v2/ginkgo/run
 github.com/onsi/ginkgo/v2/ginkgo/unfocus
 github.com/onsi/ginkgo/v2/ginkgo/watch
 github.com/onsi/ginkgo/v2/internal
+github.com/onsi/ginkgo/v2/internal/focusfailures
 github.com/onsi/ginkgo/v2/internal/global
 github.com/onsi/ginkgo/v2/internal/interrupt_handler
 github.com/onsi/ginkgo/v2/internal/parallel_support
+github.com/onsi/ginkgo/v2/internal/planlayers
+github.com/onsi/ginkgo/v2/internal/planreport
 github.com/onsi/ginkgo/v2/internal/reporters
 github.com/onsi/ginkgo/v2/internal/testingtproxy
 github.com/onsi/ginkgo/v2/reporters
 github.com/onsi/ginkgo/v2/types
-# github.com/onsi/gomega v1.45.0
+# github.com/onsi/gomega v1.47.7
 ## explicit; go 1.26.0
 github.com/onsi/gomega
 github.com/onsi/gomega/format
@@ -1417,7 +1354,7 @@ github.com/osscontainertools/docker-credential-acr/internal/config
 github.com/osscontainertools/docker-credential-acr/pkg/credhelper
 github.com/osscontainertools/docker-credential-acr/pkg/registry
 github.com/osscontainertools/docker-credential-acr/pkg/token
-# github.com/pandatix/go-abnf v0.5.5
+# github.com/pandatix/go-abnf v0.6.0
 ## explicit; go 1.26.0
 github.com/pandatix/go-abnf
 # github.com/pborman/getopt v1.1.0
@@ -1457,7 +1394,7 @@ github.com/prometheus/client_golang/prometheus/promhttp/internal
 # github.com/prometheus/client_model v0.6.3
 ## explicit; go 1.23
 github.com/prometheus/client_model/go
-# github.com/prometheus/common v0.74.0
+# github.com/prometheus/common v0.75.0
 ## explicit; go 1.26.0
 github.com/prometheus/common/expfmt
 github.com/prometheus/common/model
@@ -1559,7 +1496,7 @@ go.opentelemetry.io/otel/trace
 go.opentelemetry.io/otel/trace/embedded
 go.opentelemetry.io/otel/trace/internal/telemetry
 go.opentelemetry.io/otel/trace/noop
-# go.step.sm/crypto v0.96.0
+# go.step.sm/crypto v0.96.1
 ## explicit; go 1.26.0
 go.step.sm/crypto/fingerprint
 go.step.sm/crypto/internal/emoji
@@ -1578,7 +1515,7 @@ go.yaml.in/yaml/v2
 # go.yaml.in/yaml/v3 v3.0.6
 ## explicit; go 1.16
 go.yaml.in/yaml/v3
-# golang.org/x/crypto v0.61.0
+# golang.org/x/crypto v0.62.0
 ## explicit; go 1.26.0
 golang.org/x/crypto/bcrypt
 golang.org/x/crypto/blake2b
@@ -1664,11 +1601,9 @@ golang.org/x/text/internal/utf8internal
 golang.org/x/text/language
 golang.org/x/text/runes
 golang.org/x/text/secure/bidirule
-golang.org/x/text/secure/precis
 golang.org/x/text/transform
 golang.org/x/text/unicode/bidi
 golang.org/x/text/unicode/norm
-golang.org/x/text/width
 # golang.org/x/time v0.16.0
 ## explicit; go 1.26.0
 golang.org/x/time/rate
@@ -1696,10 +1631,10 @@ golang.org/x/tools/internal/versions
 # gomodules.xyz/jsonpatch/v2 v2.5.0
 ## explicit; go 1.20
 gomodules.xyz/jsonpatch/v2
-# google.golang.org/genproto/googleapis/api v0.0.0-20261214173527-5f09e1c32006
+# google.golang.org/genproto/googleapis/api v0.0.0-20261221170044-6871568f69e5
 ## explicit; go 1.26.0
 google.golang.org/genproto/googleapis/api/expr/v1alpha1
-# google.golang.org/genproto/googleapis/rpc v0.0.0-20261214173527-5f09e1c32006
+# google.golang.org/genproto/googleapis/rpc v0.0.0-20261221170044-6871568f69e5
 ## explicit; go 1.26.0
 google.golang.org/genproto/googleapis/rpc/status
 # google.golang.org/grpc v1.86.0
@@ -1839,8 +1774,8 @@ gorm.io/gorm/logger
 gorm.io/gorm/migrator
 gorm.io/gorm/schema
 gorm.io/gorm/utils
-# k8s.io/api v0.37.4
-## explicit; go 1.26.0
+# k8s.io/api v0.38.0
+## explicit; go 1.27.0
 k8s.io/api/admission/v1
 k8s.io/api/admission/v1beta1
 k8s.io/api/admissionregistration/v1
@@ -1855,6 +1790,7 @@ k8s.io/api/authentication/v1
 k8s.io/api/authentication/v1alpha1
 k8s.io/api/authentication/v1beta1
 k8s.io/api/authorization/v1
+k8s.io/api/authorization/v1alpha1
 k8s.io/api/authorization/v1beta1
 k8s.io/api/autoscaling/v1
 k8s.io/api/autoscaling/v2
@@ -1899,12 +1835,15 @@ k8s.io/api/storage/v1alpha1
 k8s.io/api/storage/v1beta1
 k8s.io/api/storagemigration/v1
 k8s.io/api/storagemigration/v1beta1
-# k8s.io/apiextensions-apiserver v0.37.4
-## explicit; go 1.26.0
+# k8s.io/apiextensions-api v0.38.0
+## explicit; go 1.27.0
+k8s.io/apiextensions-api/pkg/apis/apiextensions/v1
+# k8s.io/apiextensions-apiserver v0.38.0
+## explicit; go 1.27.0
 k8s.io/apiextensions-apiserver/pkg/apis/apiextensions
 k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1
-# k8s.io/apimachinery v0.37.4
-## explicit; go 1.26.0
+# k8s.io/apimachinery v0.38.0
+## explicit; go 1.27.0
 k8s.io/apimachinery/pkg/api/equality
 k8s.io/apimachinery/pkg/api/errors
 k8s.io/apimachinery/pkg/api/meta
@@ -1939,6 +1878,7 @@ k8s.io/apimachinery/pkg/runtime/serializer/recognizer
 k8s.io/apimachinery/pkg/runtime/serializer/streaming
 k8s.io/apimachinery/pkg/runtime/serializer/versioning
 k8s.io/apimachinery/pkg/selection
+k8s.io/apimachinery/pkg/sharding
 k8s.io/apimachinery/pkg/types
 k8s.io/apimachinery/pkg/util/cache
 k8s.io/apimachinery/pkg/util/diff
@@ -1964,8 +1904,8 @@ k8s.io/apimachinery/pkg/version
 k8s.io/apimachinery/pkg/watch
 k8s.io/apimachinery/third_party/forked/golang/json
 k8s.io/apimachinery/third_party/forked/golang/reflect
-# k8s.io/client-go v0.37.4
-## explicit; go 1.26.0
+# k8s.io/client-go v0.38.0
+## explicit; go 1.27.0
 k8s.io/client-go/applyconfigurations/admissionregistration/v1
 k8s.io/client-go/applyconfigurations/admissionregistration/v1alpha1
 k8s.io/client-go/applyconfigurations/admissionregistration/v1beta1
@@ -2108,6 +2048,7 @@ k8s.io/client-go/kubernetes/typed/authentication/v1
 k8s.io/client-go/kubernetes/typed/authentication/v1alpha1
 k8s.io/client-go/kubernetes/typed/authentication/v1beta1
 k8s.io/client-go/kubernetes/typed/authorization/v1
+k8s.io/client-go/kubernetes/typed/authorization/v1alpha1
 k8s.io/client-go/kubernetes/typed/authorization/v1beta1
 k8s.io/client-go/kubernetes/typed/autoscaling/v1
 k8s.io/client-go/kubernetes/typed/autoscaling/v2
@@ -2241,7 +2182,7 @@ k8s.io/client-go/util/homedir
 k8s.io/client-go/util/keyutil
 k8s.io/client-go/util/watchlist
 k8s.io/client-go/util/workqueue
-# k8s.io/cri-api v0.37.4
+# k8s.io/cri-api v0.38.0
 ## explicit; go 1.26.0
 k8s.io/cri-api/pkg/apis/runtime/v1
 # k8s.io/klog/v2 v2.140.0
@@ -2255,27 +2196,20 @@ k8s.io/klog/v2/internal/severity
 k8s.io/klog/v2/internal/sloghandler
 k8s.io/klog/v2/internal/verbosity
 k8s.io/klog/v2/textlogger
-# k8s.io/kube-openapi v0.0.0-20261124193638-7c5f465a2be7 => k8s.io/kube-openapi v0.0.0-20260721132016-d427ff9ee9ad
-## explicit; go 1.25.0
+# k8s.io/kube-openapi v0.0.0-20261124193638-7c5f465a2be7
+## explicit; go 1.27.0
 k8s.io/kube-openapi/pkg/cached
 k8s.io/kube-openapi/pkg/common
 k8s.io/kube-openapi/pkg/handler3
 k8s.io/kube-openapi/pkg/internal
-k8s.io/kube-openapi/pkg/internal/third_party/go-json-experiment/json
-k8s.io/kube-openapi/pkg/internal/third_party/go-json-experiment/json/internal
-k8s.io/kube-openapi/pkg/internal/third_party/go-json-experiment/json/internal/jsonflags
-k8s.io/kube-openapi/pkg/internal/third_party/go-json-experiment/json/internal/jsonopts
-k8s.io/kube-openapi/pkg/internal/third_party/go-json-experiment/json/internal/jsonwire
-k8s.io/kube-openapi/pkg/internal/third_party/go-json-experiment/json/jsontext
 k8s.io/kube-openapi/pkg/schemaconv
 k8s.io/kube-openapi/pkg/spec3
-k8s.io/kube-openapi/pkg/util
 k8s.io/kube-openapi/pkg/util/proto
 k8s.io/kube-openapi/pkg/validation/spec
-# k8s.io/kubelet v0.37.4
-## explicit; go 1.26.0
+# k8s.io/kubelet v0.38.0
+## explicit; go 1.27.0
 k8s.io/kubelet/pkg/apis/stats/v1alpha1
-# k8s.io/utils v0.0.0-20261209134722-0fdc4ec4e9cd
+# k8s.io/utils v0.0.0-20261228143213-df350c747765
 ## explicit; go 1.26
 k8s.io/utils/buffer
 k8s.io/utils/clock
@@ -2327,16 +2261,16 @@ sigs.k8s.io/json/internal/golang/encoding/json
 ## explicit; go 1.18
 sigs.k8s.io/randfill
 sigs.k8s.io/randfill/bytesource
-# sigs.k8s.io/structured-merge-diff/v6 v6.4.2
-## explicit; go 1.23
-sigs.k8s.io/structured-merge-diff/v6/fieldpath
-sigs.k8s.io/structured-merge-diff/v6/merge
-sigs.k8s.io/structured-merge-diff/v6/schema
-sigs.k8s.io/structured-merge-diff/v6/typed
-sigs.k8s.io/structured-merge-diff/v6/value
+# sigs.k8s.io/structured-merge-diff/v7 v7.0.1
+## explicit; go 1.27
+sigs.k8s.io/structured-merge-diff/v7/fieldpath
+sigs.k8s.io/structured-merge-diff/v7/internal/json
+sigs.k8s.io/structured-merge-diff/v7/merge
+sigs.k8s.io/structured-merge-diff/v7/schema
+sigs.k8s.io/structured-merge-diff/v7/typed
+sigs.k8s.io/structured-merge-diff/v7/value
 # sigs.k8s.io/yaml v1.6.0
 ## explicit; go 1.22
 sigs.k8s.io/yaml
 # github.com/cactus/go-statsd-client => github.com/cactus/go-statsd-client v2.0.2-0.20150911070441-6fa055a7b594+incompatible
 # github.com/tedsuo/ifrit => github.com/tedsuo/ifrit v0.0.0-20260418191334-846868129986
-# k8s.io/kube-openapi => k8s.io/kube-openapi v0.0.0-20260721132016-d427ff9ee9ad
