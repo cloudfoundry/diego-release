@@ -50,7 +50,7 @@ code.cloudfoundry.org/bbs/models/test/model_helpers
 # code.cloudfoundry.org/bytefmt v0.104.0
 ## explicit; go 1.26.7
 code.cloudfoundry.org/bytefmt
-# code.cloudfoundry.org/certsplitter v0.100.0
+# code.cloudfoundry.org/certsplitter v0.102.0
 ## explicit; go 1.26.7
 code.cloudfoundry.org/certsplitter/cmd/certsplitter
 # code.cloudfoundry.org/cfhttp/v2 v2.109.0
@@ -301,8 +301,8 @@ github.com/Azure/go-autorest/logger
 # github.com/Azure/go-autorest/tracing v0.6.1
 ## explicit; go 1.15
 github.com/Azure/go-autorest/tracing
-# github.com/AzureAD/microsoft-authentication-library-for-go v1.10.1
-## explicit; go 1.18
+# github.com/AzureAD/microsoft-authentication-library-for-go v1.11.0
+## explicit; go 1.25.0
 github.com/AzureAD/microsoft-authentication-library-for-go/apps/cache
 github.com/AzureAD/microsoft-authentication-library-for-go/apps/confidential
 github.com/AzureAD/microsoft-authentication-library-for-go/apps/errors
@@ -1238,8 +1238,8 @@ github.com/munnerz/goautoneg
 # github.com/nats-io/jwt/v2 v2.9.1
 ## explicit; go 1.27.0
 github.com/nats-io/jwt/v2
-# github.com/nats-io/nats-server/v2 v2.15.3
-## explicit; go 1.26.0
+# github.com/nats-io/nats-server/v2 v2.15.4
+## explicit; go 1.27.0
 github.com/nats-io/nats-server/v2
 github.com/nats-io/nats-server/v2/conf
 github.com/nats-io/nats-server/v2/internal/ldap
@@ -1348,7 +1348,7 @@ github.com/opencontainers/runtime-spec/specs-go/features
 ## explicit; go 1.20
 github.com/openzipkin/zipkin-go/idgenerator
 github.com/openzipkin/zipkin-go/model
-# github.com/osscontainertools/docker-credential-acr v1.0.3
+# github.com/osscontainertools/docker-credential-acr v1.0.4
 ## explicit; go 1.26.0
 github.com/osscontainertools/docker-credential-acr/internal/config
 github.com/osscontainertools/docker-credential-acr/pkg/credhelper
@@ -1757,7 +1757,7 @@ gopkg.in/yaml.v2
 # gopkg.in/yaml.v3 v3.0.1
 ## explicit
 gopkg.in/yaml.v3
-# gorm.io/driver/mysql v1.6.0
+# gorm.io/driver/mysql v1.6.1
 ## explicit; go 1.18
 gorm.io/driver/mysql
 # gorm.io/driver/postgres v1.6.3
